@@ -292,7 +292,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <button
                 id="hero-play-button"
                 onClick={() => onPlayEpisode(currentMedia, targetEpisode!)}
-                className="flex items-center space-x-2 px-6 py-2.5 sm:px-7 sm:py-3 rounded-md bg-white text-black font-bold hover:bg-neutral-200 transition-all shadow-xl active:scale-95 shrink-0 whitespace-nowrap cursor-pointer z-10"
+                className="flex items-center space-x-2 px-3 py-2.5 text-sm sm:px-7 sm:py-3 sm:text-base rounded-md bg-white text-black font-bold hover:bg-neutral-200 transition-all shadow-xl active:scale-95 shrink-0 whitespace-nowrap cursor-pointer z-10"
               >
                 <Play className="w-5 h-5 fill-black shrink-0" />
                 <span>{isContinue ? 'Continuar Assistindo' : 'Assistir'}</span>
@@ -302,10 +302,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               id="hero-info-button"
               onClick={() => onOpenDetails(currentMedia)}
-              className="flex items-center space-x-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-md bg-neutral-500/80 hover:bg-neutral-400/90 text-white font-semibold backdrop-blur-md transition-all shadow-lg active:scale-95 shrink-0 whitespace-nowrap cursor-pointer z-10"
+              aria-label="Mais Informações"
+              title="Mais Informações"
+              className="flex items-center justify-center space-x-0 w-11 h-11 p-0 sm:space-x-2 sm:w-auto sm:h-auto sm:px-6 sm:py-3 text-sm sm:text-base rounded-md bg-neutral-500/80 hover:bg-neutral-400/90 text-white font-semibold backdrop-blur-md transition-all shadow-lg active:scale-95 shrink-0 whitespace-nowrap cursor-pointer z-10"
             >
               <Info className="w-5 h-5 shrink-0" />
-              <span>Mais Informações</span>
+              <span className="hidden sm:inline">Mais Informações</span>
             </button>
           </div>
         </div>
@@ -316,14 +318,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               onClick={handlePrev}
               aria-label="Item anterior do carrossel"
-              className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-black/40 hover:bg-black/80 text-white/80 hover:text-white backdrop-blur-md border border-white/10 transition-all active:scale-95 shadow-xl opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 flex items-center justify-center cursor-pointer min-w-[44px] min-h-[44px]"
+              className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-black/40 hover:bg-black/80 text-white/80 hover:text-white backdrop-blur-md border border-white/10 transition-all active:scale-95 shadow-xl opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 hidden sm:flex items-center justify-center cursor-pointer min-w-[44px] min-h-[44px]"
             >
               <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
             <button
               onClick={handleNext}
               aria-label="Próximo item do carrossel"
-              className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-black/40 hover:bg-black/80 text-white/80 hover:text-white backdrop-blur-md border border-white/10 transition-all active:scale-95 shadow-xl opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 flex items-center justify-center cursor-pointer min-w-[44px] min-h-[44px]"
+              className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-black/40 hover:bg-black/80 text-white/80 hover:text-white backdrop-blur-md border border-white/10 transition-all active:scale-95 shadow-xl opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 hidden sm:flex items-center justify-center cursor-pointer min-w-[44px] min-h-[44px]"
             >
               <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
@@ -332,7 +334,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
         {/* Netflix-Style Carousel Slide Indicators */}
         {mediaList.length > 1 && (
-          <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-8 z-30 flex items-center space-x-1.5 sm:space-x-2">
+          <div className="absolute top-3 right-3 sm:top-auto sm:bottom-6 sm:right-8 z-30 flex items-center space-x-1.5 sm:space-x-2">
             {mediaList.map((item, idx) => {
               const isActive = idx === safeIndex;
               return (
