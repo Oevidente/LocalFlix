@@ -27,9 +27,11 @@ import {
 import { MediaItem, Episode, OnlineSubtitleOption, Season, TorrentStatus } from '../types';
 import { formatTime, formatBytes } from '../utils';
 import { TorrentHealthBadge } from './TorrentHealthBadge';
+import { ModalMotionBackdrop, ModalMotionPanel, CardOriginRect, MagneticWrap, handleSpecularPointerMove } from './MotionPrimitives';
 
 interface MediaDetailModalProps {
   media: MediaItem;
+  originRect?: CardOriginRect | null;
   onClose: () => void;
   onPlayEpisode: (media: MediaItem, episode: Episode) => void;
   onToggleWatched: (mediaId: string, episodeId: string, watched?: boolean) => void;
@@ -49,6 +51,7 @@ interface MediaDetailModalProps {
 
 export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
   media,
+  originRect,
   onClose,
   onPlayEpisode,
   onToggleWatched,
@@ -372,59 +375,82 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
     : (media.posterPath?.startsWith('http') ? media.posterPath : `/api/media/${media.id}/poster`);
 
   return (
-    <div
+    <ModalMotionBackdrop
       id="media-detail-modal-backdrop"
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-sm flex justify-center p-2 sm:p-4 md:p-6 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex justify-center p-2.5 sm:p-4 md:p-6"
       onClick={onClose}
     >
+      {/* Contained Ambient Glow behind the detail modal */}
       <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden [mask-image:radial-gradient(ellipse_62%_56%_at_50%_40%,#000_20%,transparent_75%)]"
+      >
+        <img
+          src={bannerUrl}
+          alt=""
+          className="w-full h-full object-cover blur-[64px] saturate-150 opacity-30 scale-110"
+          onError={(e) => {
+            (e.target as HTMLElement).style.display = 'none';
+          }}
+        />
+      </div>
+
+      <ModalMotionPanel
         id="media-detail-modal"
-        className="relative w-full max-w-5xl bg-[#181818] rounded-xl overflow-hidden shadow-2xl border border-white/10 my-auto text-neutral-200"
+        originRect={originRect}
+        className="relative z-10 w-full max-w-5xl cine-glass-modal rounded-2xl overflow-hidden border my-auto text-neutral-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-black/70 hover:bg-neutral-800 text-white flex items-center justify-center transition-colors border border-white/10"
+          onPointerMove={handleSpecularPointerMove}
+          aria-label="Fechar"
+          className="absolute top-3.5 right-3.5 z-30 min-w-[40px] min-h-[40px] rounded-full cine-glass-player cine-glass-specular hover:bg-neutral-800 text-white flex items-center justify-center transition-colors border cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5 relative z-[1]" />
         </button>
 
         {/* Modal Header Banner */}
-        <div className="relative h-64 sm:h-96 w-full overflow-hidden bg-black">
-          <img
-            src={bannerUrl}
-            alt={media.title}
-            className="w-full h-full object-cover object-[center_35%]"
-            onError={(e) => {
-              (e.target as HTMLElement).style.display = 'none';
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#181818] via-[#181818]/60 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/15 to-transparent" />
+        <div className="relative min-h-[21rem] sm:min-h-[24rem] w-full overflow-hidden bg-black flex flex-col justify-end pt-14 sm:pt-16 pb-6 px-4 sm:px-8">
+          <div className="pointer-events-none absolute inset-0">
+            <img
+              src={bannerUrl}
+              alt={media.title}
+              className="w-full h-full object-cover object-[center_35%]"
+              onError={(e) => {
+                (e.target as HTMLElement).style.display = 'none';
+              }}
+            />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_30%,transparent_30%,rgba(18,18,20,0.72)_100%)]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#161618] via-[#161618]/75 via-30% to-black/20" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#161618]/92 via-[#161618]/45 to-transparent" />
+          </div>
 
           {/* Title & Quick Info */}
-          <div className="absolute bottom-6 left-6 right-6 flex flex-col items-start gap-4">
-            <div>
-              <div className="flex items-center space-x-2 text-xs font-semibold mb-2">
+          <div className="relative z-10 flex flex-col items-start gap-4">
+            <div className="w-full">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs font-semibold mb-2.5 text-neutral-200 tabular-nums">
                 {onUpdateKind ? (
                   <button
+                    type="button"
                     onClick={() => onUpdateKind(media.id, media.kind === 'series' ? 'movie' : 'series')}
-                    className="bg-[#E50914] hover:bg-[#b80710] text-white px-2.5 py-0.5 rounded font-black text-[11px] tracking-tight transition flex items-center gap-1.5 cursor-pointer shadow-md active:scale-95"
+                    className="bg-[#E50914] hover:bg-[#b80710] text-white min-h-[30px] px-2.5 py-1 rounded-md font-bold text-[11px] tracking-tight transition flex items-center gap-1.5 cursor-pointer shadow-md active:scale-95"
                     title={`Mídia atualmente como ${media.kind === 'series' ? 'Série' : 'Filme'}. Clique para alterar para ${media.kind === 'series' ? 'Filme' : 'Série'}.`}
                   >
-                    {media.kind === 'series' ? <Tv className="w-3 h-3 text-amber-300" /> : <Film className="w-3 h-3 text-sky-300" />}
+                    {media.kind === 'series' ? <Tv className="w-3.5 h-3.5 text-amber-300" /> : <Film className="w-3.5 h-3.5 text-sky-300" />}
                     <span>{media.kind === 'series' ? 'SÉRIE' : 'FILME'}</span>
-                    <span className="text-[9px] font-normal text-white/80 bg-black/30 px-1 py-0.2 rounded">Alterar</span>
+                    <span className="text-[10px] font-medium text-white/90 bg-black/30 px-1.5 py-0.5 rounded">Alterar</span>
                   </button>
                 ) : (
-                  <span className="bg-[#E50914] text-white px-2 py-0.5 rounded font-black text-[11px] tracking-tight">
+                  <span className="bg-[#E50914] text-white px-2.5 py-1 rounded-md font-bold text-[11px] tracking-tight">
                     {media.kind === 'series' ? 'SÉRIE' : 'FILME'}
                   </span>
                 )}
                 {media.isTorrent && (
                   <>
-                    <span className="bg-red-950/90 text-red-300 border border-red-800/60 text-[11px] font-bold px-2 py-0.5 rounded flex items-center gap-1">
+                    <span className="bg-red-950/90 text-red-200 border border-red-700/60 text-[11px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1">
                       <Radio className="w-3 h-3 text-red-400" />
                       MAGNET
                     </span>
@@ -463,15 +489,15 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                 {media.nodeName && media.nodeId && media.nodeId !== 'local' && (
                   <>
                     <span className="text-neutral-400">·</span>
-                    <span className="text-purple-400 flex items-center gap-1 font-medium">
-                      <Network className="w-3 h-3" />
+                    <span className="text-purple-300 flex items-center gap-1 font-medium">
+                      <Network className="w-3.5 h-3.5" />
                       <span>{media.nodeName}</span>
                     </span>
                   </>
                 )}
               </div>
               {logoUrl && !logoFailed ? (
-                <div className="mb-2 max-w-xs sm:max-w-md">
+                <div className="mb-2.5 max-w-xs sm:max-w-md">
                   <img
                     src={logoUrl}
                     alt={media.title}
@@ -480,64 +506,73 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                   />
                 </div>
               ) : (
-                <h1 className="text-3xl sm:text-5xl font-bold text-white drop-shadow-md">
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-white drop-shadow-md leading-tight">
                   {media.title}
                 </h1>
               )}
               {(media.year || media.rating !== undefined || media.genres?.length) && (
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-300">
-                  {media.year && <span>{media.year}</span>}
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-neutral-100 tabular-nums">
+                  {media.year && (
+                    <span className="inline-flex items-center rounded-md bg-black/55 border border-white/15 px-2 py-0.5 font-semibold">
+                      {media.year}
+                    </span>
+                  )}
                   {media.rating !== undefined && (
-                    <span className="inline-flex items-center gap-1 text-amber-300">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-black/65 border border-emerald-500/40 px-2 py-0.5 text-emerald-300 font-semibold">
                       <Star className="h-3.5 w-3.5 fill-current" />
                       {media.rating.toFixed(1)}
                     </span>
                   )}
                   {media.genres?.slice(0, 4).map((genre) => (
-                    <span key={genre} className="rounded bg-white/10 px-1.5 py-0.5">{genre}</span>
+                    <span key={genre} className="inline-flex items-center rounded-md bg-black/55 border border-white/15 px-2 py-0.5 text-neutral-200 font-medium">
+                      {genre}
+                    </span>
                   ))}
                 </div>
               )}
               {media.overview && (
-                <p className="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-300 line-clamp-3">
+                <p className="mt-2.5 max-w-2xl text-xs sm:text-sm leading-relaxed text-neutral-200 line-clamp-3">
                   {media.overview}
                 </p>
               )}
             </div>
 
-            {/* Main Play Button */}
+            {/* Main Play Button matching Hero hierarchy (magnetic + hover icon animation) */}
             {selectedSeason?.episodes[0] && (
-              <button
-                onClick={() => onPlayEpisode(media, selectedSeason.episodes[0])}
-                className="shrink-0 flex items-center space-x-2 px-6 py-2.5 rounded-md bg-white text-black font-bold hover:bg-neutral-200 transition-all shadow-lg active:scale-95"
-              >
-                <Play className="w-5 h-5 fill-black" />
-                <span>{media.kind === 'movie' ? 'Assistir Filme' : 'Reproduzir'}</span>
-              </button>
+              <MagneticWrap strength={5}>
+                <button
+                  type="button"
+                  onClick={() => onPlayEpisode(media, selectedSeason.episodes[0])}
+                  className="cine-btn-primary shrink-0 min-h-[44px] flex items-center space-x-2 px-6 py-2.5 rounded-lg bg-[#E50914] hover:bg-[#c90812] text-white font-bold transition-colors shadow-xl shadow-red-950/50 active:scale-95 cursor-pointer"
+                >
+                  <Play className="cine-icon-play w-5 h-5 fill-white shrink-0" />
+                  <span>{media.kind === 'movie' ? 'Assistir Filme' : 'Reproduzir'}</span>
+                </button>
+              </MagneticWrap>
             )}
           </div>
         </div>
 
-        <details className="group border-y border-white/10 bg-black/20">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-3 text-sm font-semibold text-neutral-300 transition-colors hover:bg-white/5 hover:text-white [&::-webkit-details-marker]:hidden">
+        <details className="group border-y border-white/10 bg-[#141414]/60">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 sm:px-8 min-h-[48px] py-3 text-sm font-semibold text-neutral-200 transition-colors hover:bg-white/5 hover:text-white [&::-webkit-details-marker]:hidden">
             <span>Ferramentas da biblioteca</span>
             <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
           </summary>
-          <div className="border-t border-white/5">
+          <div className="border-t border-white/10">
         {/* Action & Path Bar */}
-        <div className="px-6 py-3 bg-black/40 border-y border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="px-4 sm:px-8 py-3.5 bg-[#111111]/80 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
           {/* Path info */}
-          <div className="flex items-center space-x-2 text-neutral-400 max-w-md truncate">
+          <div className="flex items-center space-x-2 text-neutral-300 max-w-md truncate">
             {media.isTorrent ? (
               <>
                 <Radio className="w-4 h-4 shrink-0 text-red-500" />
-                <span className="font-mono truncate text-neutral-300" title={media.magnetUri || media.folderPath}>
+                <span className="font-mono truncate text-neutral-200" title={media.magnetUri || media.folderPath}>
                   {media.infoHash ? `Hash: ${media.infoHash}` : media.folderPath}
                 </span>
               </>
             ) : (
               <>
-                <Folder className="w-4 h-4 shrink-0 text-amber-500" />
+                <Folder className="w-4 h-4 shrink-0 text-amber-400" />
                 <span className="font-mono truncate" title={media.folderPath}>
                   {media.folderPath}
                 </span>
@@ -549,12 +584,13 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             {onRefreshMetadata && (
               <button
+                type="button"
                 id="detail-refresh-tmdb-btn"
                 onClick={() => setShowTmdbSearch(!showTmdbSearch)}
-                className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded font-medium transition-colors border ${
+                className={`min-h-[36px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors border cursor-pointer ${
                   showTmdbSearch
-                    ? 'bg-purple-950/80 border-purple-600/80 text-purple-200'
-                    : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border-white/5'
+                    ? 'bg-purple-950/80 border-purple-500/70 text-purple-100'
+                    : 'bg-[#202020] hover:bg-neutral-700 text-neutral-100 border-white/10'
                 }`}
                 title="Buscar capa, sinopse e detalhes oficiais no TMDb"
               >
@@ -565,12 +601,13 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
             {onUpdatePoster && (
               <button
+                type="button"
                 id="detail-edit-poster-btn"
                 onClick={() => setShowPosterInput(!showPosterInput)}
-                className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded font-medium transition-colors border ${
+                className={`min-h-[36px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors border cursor-pointer ${
                   showPosterInput
-                    ? 'bg-pink-950/70 border-pink-700/70 text-pink-300'
-                    : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border-white/5'
+                    ? 'bg-pink-950/70 border-pink-600/70 text-pink-200'
+                    : 'bg-[#202020] hover:bg-neutral-700 text-neutral-100 border-white/10'
                 }`}
                 title="Adicionar ou alterar imagem da capa (poster) através de URL"
               >
@@ -581,12 +618,13 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
             {onUpdateBanner && (
               <button
+                type="button"
                 id="detail-edit-banner-action-btn"
                 onClick={() => setShowBannerInput(!showBannerInput)}
-                className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded font-medium transition-colors border ${
+                className={`min-h-[36px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors border cursor-pointer ${
                   showBannerInput
-                    ? 'bg-pink-950/70 border-pink-700/70 text-pink-300'
-                    : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border-white/5'
+                    ? 'bg-pink-950/70 border-pink-600/70 text-pink-200'
+                    : 'bg-[#202020] hover:bg-neutral-700 text-neutral-100 border-white/10'
                 }`}
                 title="Adicionar ou alterar imagem do banner através de URL"
               >
@@ -597,8 +635,9 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
             {onUpdateKind && (
               <button
+                type="button"
                 onClick={() => onUpdateKind(media.id, media.kind === 'series' ? 'movie' : 'series')}
-                className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded font-medium transition-colors bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-white/5 cursor-pointer"
+                className="min-h-[36px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors bg-[#202020] hover:bg-neutral-700 text-neutral-100 border border-white/10 cursor-pointer"
                 title={media.kind === 'series' ? 'Alterar classificação desta mídia para Filme' : 'Alterar classificação desta mídia para Série'}
               >
                 {media.kind === 'series' ? (
@@ -617,8 +656,9 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
             {!media.isTorrent && (
               <button
+                type="button"
                 onClick={() => onOpenRelocate(media)}
-                className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-medium transition-colors border border-white/5"
+                className="min-h-[36px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#202020] hover:bg-neutral-700 text-neutral-100 font-medium transition-colors border border-white/10 cursor-pointer"
                 title="Mudar pasta (caso a letra do drive do pendrive mude)"
               >
                 <FolderSync className="w-3.5 h-3.5 text-blue-400" />
@@ -628,9 +668,10 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
             {!media.isTorrent && (
               <button
+                type="button"
                 onClick={handleRescan}
                 disabled={isRescanning}
-                className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-medium transition-colors border border-white/5 disabled:opacity-50"
+                className="min-h-[36px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#202020] hover:bg-neutral-700 text-neutral-100 font-medium transition-colors border border-white/10 disabled:opacity-50 cursor-pointer"
                 title="Escanear pasta novamente para novos episódios"
               >
                 <RotateCw className={`w-3.5 h-3.5 text-emerald-400 ${isRescanning ? 'animate-spin' : ''}`} />
@@ -639,39 +680,43 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
             )}
 
             {confirmDelete ? (
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-1.5">
                 <button
+                  type="button"
                   onClick={() => onDeleteMedia(media.id)}
-                  className="px-2 py-1 rounded bg-red-800 hover:bg-red-700 text-white font-bold text-xs"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white font-bold text-xs cursor-pointer"
                 >
                   Confirmar Remoção
                 </button>
                 <button
+                  type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="px-2 py-1 rounded bg-neutral-700 hover:bg-neutral-600 text-white text-xs"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-neutral-700 hover:bg-neutral-600 text-white text-xs cursor-pointer"
                 >
                   Cancelar
                 </button>
               </div>
             ) : (
               <button
+                type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="p-1.5 rounded bg-neutral-800 hover:bg-red-950/40 text-neutral-400 hover:text-red-400 transition-colors border border-white/5"
+                aria-label="Remover da biblioteca"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-[#202020] hover:bg-red-950/50 text-neutral-300 hover:text-red-400 transition-colors border border-white/10 cursor-pointer"
                 title="Remover da biblioteca (não apaga os arquivos do PC)"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-4 h-4" />
               </button>
             )}
           </div>
         </div>
 
         {media.cast && media.cast.length > 0 && (
-          <div className="border-b border-white/5 bg-black/20 px-6 py-3 text-xs text-neutral-400">
-            <span className="font-semibold text-neutral-300">Elenco: </span>
+          <div className="border-b border-white/10 bg-black/25 px-4 sm:px-8 py-3 text-xs text-neutral-300">
+            <span className="font-semibold text-white">Elenco: </span>
             {media.cast.slice(0, 8).map((member, index) => (
               <React.Fragment key={member.id}>
                 {index > 0 && ', '}
-                <span className="text-neutral-400">{member.name}</span>
+                <span className="text-neutral-300">{member.name}</span>
               </React.Fragment>
             ))}
           </div>
@@ -679,17 +724,17 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
         {/* TMDb Search & Enriched Metadata Panel */}
         {showTmdbSearch && (
-          <div className="p-4 bg-neutral-900 border-b border-neutral-800 animate-in fade-in duration-200">
+          <div className="p-4 sm:p-6 bg-[#141414] border-b border-white/10 animate-in fade-in duration-200">
             <div className="max-w-3xl mx-auto space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2 text-xs font-bold text-white">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-white">
                   <Sparkles className="w-4 h-4 text-pink-400" />
                   <span>Buscar Capa e Metadados Oficiais no TMDb</span>
                   {onOpenTmdbModal && (
                     <button
                       type="button"
                       onClick={onOpenTmdbModal}
-                      className="ml-2 px-2 py-0.5 rounded bg-pink-950/60 hover:bg-pink-900/80 border border-pink-700/50 text-[10px] text-pink-300 font-medium transition-colors"
+                      className="px-2.5 py-1 rounded-md bg-pink-950/60 hover:bg-pink-900/80 border border-pink-700/50 text-[11px] text-pink-200 font-medium transition-colors cursor-pointer"
                       title="Abrir tela de configuração de chave do TMDb"
                     >
                       Configurar Chave
@@ -698,7 +743,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                 </div>
                 {tmdbSearchMessage && (
                   <span className={`text-xs font-semibold flex items-center space-x-1 ${
-                    tmdbSearchMessage.error ? 'text-amber-400' : 'text-emerald-400'
+                    tmdbSearchMessage.error ? 'text-amber-300' : 'text-emerald-400'
                   }`}>
                     {!tmdbSearchMessage.error && <Check className="w-3.5 h-3.5" />}
                     <span>{tmdbSearchMessage.text}</span>
@@ -708,25 +753,25 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
               <form onSubmit={handleTriggerTmdbSearch} className="space-y-3">
                 <div>
-                  <label className="block text-[11px] text-neutral-400 mb-1">
+                  <label className="block text-xs text-neutral-300 mb-1.5 font-medium">
                     Nome do filme ou série a pesquisar no TMDb:
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="relative flex-1 min-w-[220px]">
-                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500" />
+                      <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
                       <input
                         id="tmdb-search-input"
                         type="text"
                         value={tmdbSearchQuery}
                         onChange={(e) => setTmdbSearchQuery(e.target.value)}
                         placeholder="Ex: Resident Evil, Breaking Bad, O Poderoso Chefão..."
-                        className="w-full bg-black/50 border border-neutral-700 focus:border-purple-500 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-neutral-500 font-sans outline-none"
+                        className="w-full min-h-[40px] bg-[#111111] border border-white/15 focus:border-purple-500 rounded-lg pl-9 pr-3 py-2 text-base sm:text-xs text-white placeholder-neutral-500 font-sans outline-none"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={isFetchingTmdb || !tmdbSearchQuery.trim()}
-                      className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:opacity-50 text-white text-xs font-semibold transition-all shadow shrink-0 flex items-center space-x-1.5"
+                      className="min-h-[40px] px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:opacity-50 text-white text-xs font-semibold transition-all shadow shrink-0 flex items-center space-x-1.5 cursor-pointer"
                       title="Baixar capa e metadados automaticamente"
                     >
                       {isFetchingTmdb ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
@@ -736,7 +781,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                       type="button"
                       onClick={() => handleSearchCandidates(tmdbSearchQuery)}
                       disabled={isSearchingCandidates || !tmdbSearchQuery.trim()}
-                      className="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 disabled:opacity-50 text-neutral-200 text-xs font-medium transition-colors shrink-0 flex items-center space-x-1"
+                      className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#202020] hover:bg-neutral-700 border border-white/10 disabled:opacity-50 text-neutral-100 text-xs font-medium transition-colors shrink-0 flex items-center space-x-1 cursor-pointer"
                       title="Ver lista de títulos encontrados no TMDb para escolher"
                     >
                       {isSearchingCandidates ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5 text-pink-400" />}
@@ -748,12 +793,12 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                         setShowTmdbSearch(false);
                         setTmdbSearchResults([]);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 text-xs font-medium transition-colors"
+                      className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#202020] hover:bg-neutral-700 border border-white/10 text-neutral-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
                     >
                       Fechar
                     </button>
                   </div>
-                  <p className="text-[11px] text-neutral-500 mt-1.5">
+                  <p className="text-[11px] text-neutral-400 mt-1.5">
                     Isso fará o download da capa oficial em alta definição, banner de fundo, sinopse em português, ano, gêneros e elenco do TMDb.
                   </p>
                 </div>
@@ -761,11 +806,11 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
               {/* Candidate Results List */}
               {tmdbSearchResults.length > 0 && (
-                <div className="pt-2 border-t border-neutral-800 space-y-2">
-                  <div className="text-xs font-semibold text-neutral-300">
+                <div className="pt-3 border-t border-white/10 space-y-2">
+                  <div className="text-xs font-semibold text-neutral-200">
                     Selecione o título correto encontrado no catálogo:
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1">
                     {tmdbSearchResults.map((candidate) => {
                       const title = candidate.title || candidate.name || 'Sem título';
                       const date = candidate.release_date || candidate.first_air_date || '';
@@ -774,19 +819,19 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                       return (
                         <div
                           key={candidate.id}
-                          className="flex gap-2.5 p-2 bg-neutral-950/80 hover:bg-neutral-800/80 border border-neutral-800 rounded-lg transition-colors group"
+                          className="flex gap-2.5 p-2.5 bg-[#181818] hover:bg-[#202020] border border-white/10 rounded-xl transition-colors group"
                         >
-                          <div className="w-12 h-16 bg-neutral-900 rounded overflow-hidden shrink-0 border border-white/10 flex items-center justify-center">
+                          <div className="w-12 h-16 bg-black rounded-lg overflow-hidden shrink-0 border border-white/10 flex items-center justify-center">
                             {posterUrl ? (
                               <img src={posterUrl} alt={title} className="w-full h-full object-cover" />
                             ) : (
-                              <Film className="w-5 h-5 text-neutral-600" />
+                              <Film className="w-5 h-5 text-neutral-500" />
                             )}
                           </div>
                           <div className="flex-1 min-w-0 flex flex-col justify-between">
                             <div>
                               <div className="text-xs font-semibold text-white truncate">{title}</div>
-                              <div className="text-[10px] text-neutral-400 flex items-center gap-2 mt-0.5">
+                              <div className="text-[11px] text-neutral-300 flex items-center gap-2 mt-0.5 tabular-nums">
                                 {year && <span>{year}</span>}
                                 {candidate.vote_average ? (
                                   <span className="text-amber-400 flex items-center gap-0.5">
@@ -794,13 +839,13 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                                   </span>
                                 ) : null}
                                 {candidate.media_type && (
-                                  <span className="uppercase text-[9px] px-1 py-0.2 bg-white/10 rounded">
+                                  <span className="uppercase text-[10px] px-1.5 py-0.5 bg-white/10 rounded">
                                     {candidate.media_type === 'tv' ? 'Série' : 'Filme'}
                                   </span>
                                 )}
                               </div>
                               {candidate.overview && (
-                                <p className="text-[10px] text-neutral-400 line-clamp-2 mt-1 leading-snug">
+                                <p className="text-[11px] text-neutral-400 line-clamp-2 mt-1 leading-snug">
                                   {candidate.overview}
                                 </p>
                               )}
@@ -809,7 +854,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                               type="button"
                               onClick={() => handleApplyCandidate(candidate.id)}
                               disabled={isFetchingTmdb}
-                              className="self-start mt-1.5 px-2.5 py-1 bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-[11px] font-semibold rounded shadow transition-all flex items-center space-x-1"
+                              className="self-start mt-2 min-h-[32px] px-3 py-1 bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-[11px] font-semibold rounded-md shadow transition-all flex items-center space-x-1 cursor-pointer"
                             >
                               {isFetchingTmdb ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
                               <span>Aplicar este</span>
@@ -827,9 +872,9 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
         {/* Poster URL Editor Panel */}
         {showPosterInput && (
-          <div className="p-4 bg-neutral-900 border-b border-neutral-800 animate-in fade-in duration-200">
+          <div className="p-4 sm:p-6 bg-[#141414] border-b border-white/10 animate-in fade-in duration-200">
             <div className="max-w-2xl mx-auto space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center space-x-2 text-xs font-bold text-white">
                   <Film className="w-4 h-4 text-amber-400" />
                   <span>Personalizar Capa (Poster Vertical por URL)</span>
@@ -844,22 +889,22 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
               <form onSubmit={handleSavePoster} className="space-y-3">
                 <div>
-                  <label className="block text-[11px] text-neutral-400 mb-1">
+                  <label className="block text-xs text-neutral-300 mb-1.5 font-medium">
                     Insira a URL direta da capa (ex: link de imagem web ou poster TMDb):
                   </label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <input
                       id="poster-url-input"
                       type="url"
                       value={posterUrlInput}
                       onChange={(e) => setPosterUrlInput(e.target.value)}
                       placeholder="https://exemplo.com/poster.jpg"
-                      className="flex-1 bg-black/50 border border-neutral-700 focus:border-amber-500 rounded-lg px-3 py-1.5 text-xs text-white placeholder-neutral-500 font-mono outline-none"
+                      className="flex-1 min-w-[200px] min-h-[40px] bg-[#111111] border border-white/15 focus:border-amber-500 rounded-lg px-3 py-2 text-base sm:text-xs text-white placeholder-neutral-500 font-mono outline-none"
                     />
                     <button
                       type="submit"
                       disabled={isSavingPoster || !posterUrlInput.trim()}
-                      className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-semibold transition-all shadow shrink-0 flex items-center space-x-1"
+                      className="min-h-[40px] px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-semibold transition-all shadow shrink-0 flex items-center space-x-1 cursor-pointer"
                     >
                       {isSavingPoster ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <span>Salvar Capa</span>}
                     </button>
@@ -868,7 +913,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                         type="button"
                         onClick={handleRemovePoster}
                         disabled={isSavingPoster}
-                        className="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-red-950/40 text-neutral-400 hover:text-red-400 text-xs font-medium transition-colors"
+                        className="min-h-[40px] px-3 py-2 rounded-lg bg-[#202020] hover:bg-red-950/50 border border-white/10 text-neutral-300 hover:text-red-300 text-xs font-medium transition-colors cursor-pointer"
                       >
                         Remover
                       </button>
@@ -876,7 +921,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowPosterInput(false)}
-                      className="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 text-xs font-medium transition-colors"
+                      className="min-h-[40px] px-3 py-2 rounded-lg bg-[#202020] hover:bg-neutral-700 border border-white/10 text-neutral-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
                     >
                       Fechar
                     </button>
@@ -885,8 +930,8 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
                 {/* Poster Live Preview */}
                 {posterUrlInput.trim() && (
-                  <div className="space-y-1">
-                    <div className="text-[11px] text-neutral-500">Prévia da Capa:</div>
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] text-neutral-400">Prévia da Capa:</div>
                     <div className="relative w-28 h-40 rounded-lg overflow-hidden bg-black border border-white/10">
                       <img
                         src={posterUrlInput.trim()}
@@ -907,9 +952,9 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
         {/* Banner URL Editor Panel */}
         {showBannerInput && (
-          <div className="p-4 bg-neutral-900 border-b border-neutral-800 animate-in fade-in duration-200">
+          <div className="p-4 sm:p-6 bg-[#141414] border-b border-white/10 animate-in fade-in duration-200">
             <div className="max-w-2xl mx-auto space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center space-x-2 text-xs font-bold text-white">
                   <ImageIcon className="w-4 h-4 text-pink-400" />
                   <span>Personalizar Imagem do Banner (Backdrop por URL)</span>
@@ -924,22 +969,22 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
               <form onSubmit={handleSaveBanner} className="space-y-3">
                 <div>
-                  <label className="block text-[11px] text-neutral-400 mb-1">
+                  <label className="block text-xs text-neutral-300 mb-1.5 font-medium">
                     Insira a URL direta da imagem (ex: https://image.tmdb.org/... ou link de imagem web):
                   </label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <input
                       id="banner-url-input"
                       type="url"
                       value={bannerUrlInput}
                       onChange={(e) => setBannerUrlInput(e.target.value)}
                       placeholder="https://exemplo.com/imagem-banner.jpg"
-                      className="flex-1 bg-black/60 border border-neutral-700 focus:border-pink-500 rounded-lg px-3 py-1.5 text-xs text-white placeholder-neutral-500 font-mono outline-none"
+                      className="flex-1 min-w-[200px] min-h-[40px] bg-[#111111] border border-white/15 focus:border-pink-500 rounded-lg px-3 py-2 text-base sm:text-xs text-white placeholder-neutral-500 font-mono outline-none"
                     />
                     <button
                       type="submit"
                       disabled={isSavingBanner || !bannerUrlInput.trim()}
-                      className="px-4 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-bold transition-all shadow active:scale-95 flex items-center space-x-1"
+                      className="min-h-[40px] px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-bold transition-all shadow active:scale-95 flex items-center space-x-1 cursor-pointer"
                     >
                       {isSavingBanner ? (
                         <>
@@ -955,7 +1000,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                         type="button"
                         onClick={handleRemoveBanner}
                         disabled={isSavingBanner}
-                        className="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-medium transition-colors"
+                        className="min-h-[40px] px-3 py-2 rounded-lg bg-[#202020] hover:bg-neutral-700 border border-white/10 text-neutral-200 text-xs font-medium transition-colors cursor-pointer"
                       >
                         Remover
                       </button>
@@ -963,7 +1008,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowBannerInput(false)}
-                      className="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 text-xs font-medium transition-colors"
+                      className="min-h-[40px] px-3 py-2 rounded-lg bg-[#202020] hover:bg-neutral-700 border border-white/10 text-neutral-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
                     >
                       Fechar
                     </button>
@@ -972,8 +1017,8 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
                 {/* Banner Live Preview */}
                 {bannerUrlInput.trim() && (
-                  <div className="space-y-1">
-                    <div className="text-[11px] text-neutral-500">Prévia da Imagem do Banner:</div>
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] text-neutral-400">Prévia da Imagem do Banner:</div>
                     <div className="relative w-full h-32 rounded-lg overflow-hidden bg-black border border-white/10">
                       <img
                         src={bannerUrlInput.trim()}
@@ -1005,7 +1050,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
               <select
                 value={selectedSeasonNumber}
                 onChange={(e) => setSelectedSeasonNumber(Number(e.target.value))}
-                className="rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1.5 text-sm text-white focus:border-red-500 focus:outline-none"
+                className="min-h-[40px] rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-sm text-white focus:border-[#E50914] focus:outline-none cursor-pointer"
                 aria-label="Selecionar temporada"
               >
                 {media.seasons.map((season) => (
@@ -1033,7 +1078,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                 <div
                   key={ep.id}
                   id={`episode-row-${ep.id}`}
-                  className="group flex flex-col gap-3 px-2 py-4 transition-colors hover:bg-white/5 sm:flex-row sm:items-center sm:justify-between"
+                  className="group flex flex-col gap-3.5 px-2 sm:px-3 py-4 transition-colors hover:bg-white/[0.04] rounded-lg sm:flex-row sm:items-center sm:justify-between"
                 >
                   {/* Left: Episode info & Thumb */}
                   <div
@@ -1041,13 +1086,13 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                     onClick={() => onPlayEpisode(media, ep)}
                   >
                     {media.kind === 'series' && (
-                      <span className="w-6 shrink-0 text-center text-lg font-light text-neutral-500">
+                      <span className="w-6 shrink-0 text-center text-lg font-medium text-neutral-400 tabular-nums">
                         {ep.episodeNumber}
                       </span>
                     )}
 
                     {/* Episode Thumbnail Container */}
-                    <div className="relative w-28 sm:w-36 aspect-video bg-black rounded overflow-hidden shrink-0 border border-neutral-800">
+                    <div className="relative w-28 sm:w-36 aspect-video bg-black rounded-lg overflow-hidden shrink-0 border border-white/10">
                       <img
                         src={episodeImageUrl}
                         alt={ep.title}
@@ -1063,8 +1108,8 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                         }}
                       />
                       {/* Play Icon on hover */}
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <div className="w-8 h-8 rounded-full bg-white/90 text-black flex items-center justify-center shadow-lg">
+                      <div className="absolute inset-0 bg-black/45 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="w-9 h-9 rounded-full bg-white/95 text-black flex items-center justify-center shadow-lg">
                           <Play className="w-4 h-4 fill-black ml-0.5" />
                         </div>
                       </div>
@@ -1086,20 +1131,20 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                       </div>
 
                       {ep.overview && (
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-400">
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-300">
                           {ep.overview}
                         </p>
                       )}
 
-                      <div className="text-xs text-neutral-400 mt-1 flex flex-wrap items-center gap-2">
+                      <div className="text-xs text-neutral-300 mt-1 flex flex-wrap items-center gap-2 tabular-nums">
                         {ep.durationSeconds > 0 && <span>{formatTime(ep.durationSeconds)}</span>}
                         {ep.resolution && <span>· {ep.resolution}</span>}
-                        {ep.extension && <span className="uppercase text-[10px] bg-neutral-800 px-1 rounded">{ep.extension.replace('.', '')}</span>}
+                        {ep.extension && <span className="uppercase text-[10px] bg-white/10 px-1.5 py-0.5 rounded">{ep.extension.replace('.', '')}</span>}
                         <span>· {formatBytes(ep.sizeBytes)}</span>
                       </div>
 
                       {/* Audio & Subtitle stream tags */}
-                      <div className="flex items-center space-x-3 text-[11px] text-neutral-400 mt-1">
+                      <div className="flex items-center space-x-3 text-[11px] text-neutral-300 mt-1 tabular-nums">
                         {ep.audioTracks.length > 0 && (
                           <span className="flex items-center space-x-1" title={`${ep.audioTracks.length} faixa(s) de áudio`}>
                             <Volume2 className="w-3 h-3 text-emerald-400" />
@@ -1121,7 +1166,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                             return (
                               <span
                                 key={removeKey}
-                                className="inline-flex max-w-full items-center gap-1 rounded bg-sky-950/50 px-1.5 py-0.5 text-[10px] text-sky-300"
+                                className="inline-flex max-w-full items-center gap-1 rounded-md bg-sky-950/60 border border-sky-800/40 px-2 py-0.5 text-[11px] text-sky-200"
                                 title={track.filePath}
                               >
                                 <span className="max-w-[12rem] truncate">{track.title || 'Legenda importada'}</span>
@@ -1132,7 +1177,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                                     void handleRemoveImportedSubtitle(ep.id, track.index);
                                   }}
                                   disabled={removingSubtitleKey === removeKey}
-                                  className="rounded p-0.5 text-sky-300 hover:bg-sky-800/70 hover:text-white disabled:opacity-50"
+                                  className="rounded p-0.5 text-sky-200 hover:bg-sky-800/70 hover:text-white disabled:opacity-50 cursor-pointer"
                                   title="Remover legenda importada"
                                   aria-label="Remover legenda importada"
                                 >
@@ -1148,7 +1193,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                         </div>
                       )}
                       {subtitleMessage?.episodeId === ep.id && (
-                        <div className={`mt-1 text-[10px] ${subtitleMessage.error ? 'text-red-400' : 'text-emerald-400'}`}>
+                        <div className={`mt-1 text-xs ${subtitleMessage.error ? 'text-red-400' : 'text-emerald-400'}`}>
                           {subtitleMessage.text}
                         </div>
                       )}
@@ -1163,7 +1208,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                                 void handleDownloadOnline(ep.id, option);
                               }}
                               disabled={downloadingOnlineFileId === option.fileId}
-                              className="inline-flex max-w-[16rem] items-center gap-1 rounded bg-indigo-950/60 px-2 py-1 text-[10px] text-indigo-200 hover:bg-indigo-800/70 disabled:opacity-50"
+                              className="inline-flex max-w-[16rem] items-center gap-1 rounded-md bg-indigo-950/70 border border-indigo-700/40 px-2.5 py-1 text-[11px] text-indigo-100 hover:bg-indigo-800/70 disabled:opacity-50 cursor-pointer"
                               title={option.release || option.fileName || 'Baixar legenda'}
                             >
                               {downloadingOnlineFileId === option.fileId ? (
@@ -1182,7 +1227,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                   </div>
 
                   {/* Right: Actions */}
-                  <div className="flex items-center justify-end space-x-3 shrink-0 self-end sm:self-center">
+                  <div className="flex flex-wrap items-center justify-end gap-2 shrink-0 self-end sm:self-center">
                     {/* Search online subtitle */}
                     <button
                       type="button"
@@ -1191,7 +1236,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                         void handleSearchOnline(ep.id);
                       }}
                       disabled={searchingOnlineEpisodeId === ep.id}
-                      className="flex items-center space-x-1 rounded bg-indigo-950/60 px-2.5 py-1 text-xs text-indigo-200 transition-colors hover:bg-indigo-800/70 hover:text-white disabled:opacity-60"
+                      className="min-h-[38px] flex items-center space-x-1.5 rounded-lg bg-indigo-950/60 border border-indigo-700/40 px-3 py-1.5 text-xs text-indigo-200 transition-colors hover:bg-indigo-800/70 hover:text-white disabled:opacity-60 cursor-pointer"
                       title="Buscar legendas no OpenSubtitles"
                     >
                       {searchingOnlineEpisodeId === ep.id ? (
@@ -1206,7 +1251,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
                     <label
                       htmlFor={`subtitle-import-${ep.id}`}
                       onClick={(event) => event.stopPropagation()}
-                      className={`flex cursor-pointer items-center space-x-1 rounded bg-neutral-800 px-2.5 py-1 text-xs text-neutral-300 transition-colors hover:bg-neutral-700 hover:text-white ${
+                      className={`min-h-[38px] flex cursor-pointer items-center space-x-1.5 rounded-lg bg-[#202020] border border-white/10 px-3 py-1.5 text-xs text-neutral-200 transition-colors hover:bg-neutral-700 hover:text-white ${
                         importingSubtitleEpisodeId === ep.id ? 'pointer-events-none opacity-60' : ''
                       }`}
                       title="Importar legenda (.srt, .vtt, .ass ou .ssa)"
@@ -1233,14 +1278,15 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
                     {/* Watched toggle */}
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onToggleWatched(media.id, ep.id, !ep.watched);
                       }}
-                      className={`flex items-center space-x-1 px-2.5 py-1 rounded text-xs transition-colors ${
+                      className={`min-h-[38px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs transition-colors border cursor-pointer ${
                         ep.watched
-                          ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/50 hover:bg-emerald-900/50'
-                          : 'bg-neutral-800 text-neutral-400 hover:text-white hover:bg-neutral-700'
+                          ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60 hover:bg-emerald-900/50'
+                          : 'bg-[#202020] text-neutral-300 border-white/10 hover:text-white hover:bg-neutral-700'
                       }`}
                       title={ep.watched ? 'Marcar como não assistido' : 'Marcar como assistido'}
                     >
@@ -1250,9 +1296,11 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
 
                     {/* Play */}
                     <button
+                      type="button"
                       onClick={() => onPlayEpisode(media, ep)}
-                      className="p-2 rounded-full bg-neutral-800 hover:bg-[#E50914] text-white transition-colors"
+                      className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full bg-[#202020] border border-white/10 hover:bg-[#E50914] hover:border-[#E50914] text-white transition-colors cursor-pointer"
                       title="Assistir"
+                      aria-label={`Assistir ${ep.title}`}
                     >
                       <Play className="w-4 h-4 fill-current ml-0.5" />
                     </button>
@@ -1267,18 +1315,18 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
               <h2 className="text-lg font-semibold text-white">Sobre {media.title}</h2>
               {media.overview && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-300">{media.overview}</p>}
               {media.cast && media.cast.length > 0 && (
-                <p className="mt-3 text-xs leading-relaxed text-neutral-400">
-                  <span className="font-semibold text-neutral-300">Elenco: </span>
+                <p className="mt-3 text-xs leading-relaxed text-neutral-300">
+                  <span className="font-semibold text-white">Elenco: </span>
                   {media.cast.slice(0, 8).map((member) => member.name).join(', ')}
                 </p>
               )}
               {media.genres && media.genres.length > 0 && (
-                <p className="mt-2 text-xs text-neutral-500">Gêneros: {media.genres.join(' · ')}</p>
+                <p className="mt-2 text-xs text-neutral-400">Gêneros: {media.genres.join(' · ')}</p>
               )}
             </section>
           )}
         </div>
-      </div>
-    </div>
+      </ModalMotionPanel>
+    </ModalMotionBackdrop>
   );
 };

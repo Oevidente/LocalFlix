@@ -19,6 +19,7 @@ import {
   Loader2,
   Download,
 } from 'lucide-react';
+import { handleSpecularPointerMove } from './MotionPrimitives';
 import {
   MediaItem,
   Episode,
@@ -2153,7 +2154,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           <button
             id="player-back-btn"
             onClick={onClose}
-            className="p-2 rounded-full bg-black/50 hover:bg-neutral-800 text-white transition-colors"
+            className="p-2 rounded-full cine-glass-player hover:bg-white/15 border text-white transition-colors cursor-pointer"
             title="Voltar"
           >
             <ArrowLeft className="w-6 h-6" />
@@ -2171,8 +2172,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         </div>
 
         {/* Codec & Mode Badge */}
-        <div className="hidden sm:flex items-center space-x-2 text-xs text-neutral-400 font-mono">
-          <span className="bg-black/60 px-2 py-0.5 rounded border border-neutral-700">
+        <div className="hidden sm:flex items-center space-x-2 text-xs text-neutral-300 font-mono">
+          <span className="cine-glass-player px-2.5 py-1 rounded-md border">
             {episode.extension.toUpperCase()}
           </span>
           {isDirectMP4 ? (
@@ -2191,7 +2192,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       {showNextCountdown && nextEpisode && (
         <div
           id="player-next-countdown"
-          className="absolute bottom-28 right-6 z-40 bg-neutral-900/95 border border-white/20 p-4 rounded-xl shadow-2xl backdrop-blur-md max-w-sm flex items-center space-x-4 animate-in slide-in-from-right duration-300"
+          className="absolute bottom-28 right-6 z-40 cine-glass-modal border p-4 rounded-xl max-w-sm flex items-center space-x-4"
         >
           <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
             <svg className="w-12 h-12 -rotate-90">
@@ -2257,7 +2258,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       {showAudioSubModal && (
         <div
           id="audio-subtitle-menu"
-          className="absolute bottom-24 right-8 z-40 bg-[#181818]/95 border border-neutral-700 rounded-xl p-4 shadow-2xl backdrop-blur-md w-80 text-sm text-neutral-200"
+          className="absolute bottom-24 right-4 sm:right-8 z-40 cine-glass-modal border rounded-xl p-4 w-[min(20rem,calc(100vw-2rem))] text-sm text-neutral-200"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="grid grid-cols-2 gap-4">
@@ -2365,7 +2366,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         </div>
 
         {/* Buttons Row */}
-        <div className="flex items-center justify-between text-white min-w-0">
+        <div
+          onPointerMove={handleSpecularPointerMove}
+          className="cine-glass-player cine-glass-specular border rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between text-white min-w-0"
+        >
           {/* Left Controls */}
           <div className="flex min-w-0 flex-1 items-center space-x-2 sm:space-x-4 overflow-x-auto no-scrollbar pr-2">
             {/* Previous Episode Button (shown when not the first episode) */}

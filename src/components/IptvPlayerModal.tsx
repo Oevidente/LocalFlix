@@ -28,6 +28,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { IptvChannel } from '../types';
+import { handleSpecularPointerMove } from './MotionPrimitives';
 
 interface IptvPlayerModalProps {
   channel: IptvChannel;
@@ -538,7 +539,7 @@ export const IptvPlayerModal: React.FC<IptvPlayerModalProps> = ({
         <div className="flex items-center space-x-3 sm:space-x-4">
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-black/60 hover:bg-white/20 text-neutral-300 hover:text-white transition-all cursor-pointer"
+            className="p-2 rounded-full cine-glass-player hover:bg-white/20 border text-neutral-200 hover:text-white transition-all cursor-pointer"
             title="Fechar (Esc)"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -601,10 +602,10 @@ export const IptvPlayerModal: React.FC<IptvPlayerModalProps> = ({
         <div className="flex items-center space-x-2 sm:space-x-3">
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className={`p-2.5 rounded-full transition-all cursor-pointer ${
+            className={`p-2.5 rounded-full transition-all border cursor-pointer ${
               showSettings
-                ? 'bg-[#E50914] text-white'
-                : 'bg-black/60 hover:bg-white/20 text-neutral-300 hover:text-white'
+                ? 'bg-[#E50914] border-[#E50914] text-white'
+                : 'cine-glass-player hover:bg-white/20 text-neutral-200 hover:text-white'
             }`}
             title="Configurações de Transmissão (VLC / Headers / Modos)"
           >
@@ -613,10 +614,10 @@ export const IptvPlayerModal: React.FC<IptvPlayerModalProps> = ({
 
           <button
             onClick={() => onToggleFavorite(channel)}
-            className={`p-2.5 rounded-full transition-all cursor-pointer ${
+            className={`p-2.5 rounded-full transition-all border cursor-pointer ${
               isFavorite
-                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                : 'bg-black/60 hover:bg-white/20 text-neutral-300 hover:text-white'
+                ? 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+                : 'cine-glass-player hover:bg-white/20 text-neutral-200 hover:text-white'
             }`}
             title={isFavorite ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}
           >
@@ -625,10 +626,10 @@ export const IptvPlayerModal: React.FC<IptvPlayerModalProps> = ({
 
           <button
             onClick={() => setShowChannelList(!showChannelList)}
-            className={`p-2.5 rounded-full transition-all cursor-pointer flex items-center space-x-1.5 ${
+            className={`p-2.5 rounded-full transition-all border cursor-pointer flex items-center space-x-1.5 ${
               showChannelList
-                ? 'bg-[#E50914] text-white'
-                : 'bg-black/60 hover:bg-white/20 text-neutral-300 hover:text-white'
+                ? 'bg-[#E50914] border-[#E50914] text-white'
+                : 'cine-glass-player hover:bg-white/20 text-neutral-200 hover:text-white'
             }`}
             title="Guia de Canais (Zapping)"
           >
@@ -638,7 +639,7 @@ export const IptvPlayerModal: React.FC<IptvPlayerModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2.5 rounded-full bg-black/60 hover:bg-red-600/80 text-neutral-300 hover:text-white transition-all cursor-pointer"
+            className="p-2.5 rounded-full cine-glass-player border hover:bg-red-600/80 text-neutral-200 hover:text-white transition-all cursor-pointer"
             title="Fechar Player"
           >
             <X className="w-5 h-5" />
@@ -648,7 +649,7 @@ export const IptvPlayerModal: React.FC<IptvPlayerModalProps> = ({
 
       {/* Settings Flyout Panel */}
       {showSettings && (
-        <div className="absolute top-20 right-4 sm:right-6 w-84 sm:w-96 bg-neutral-900/95 backdrop-blur-xl border border-neutral-800 rounded-2xl p-5 shadow-2xl z-40 text-left text-xs text-neutral-300 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute top-20 right-4 sm:right-6 w-[min(24rem,calc(100vw-2rem))] cine-glass-modal border rounded-2xl p-5 z-40 text-left text-xs text-neutral-300 space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-neutral-800">
             <div className="flex items-center space-x-2 text-white font-bold text-sm">
               <SlidersHorizontal className="w-4 h-4 text-[#E50914]" />
@@ -776,35 +777,39 @@ export const IptvPlayerModal: React.FC<IptvPlayerModalProps> = ({
 
       {/* Bottom Controls Bar */}
       <div
-        className={`absolute bottom-0 left-0 right-0 p-4 sm:p-6 bg-gradient-to-t from-black/95 via-black/60 to-transparent flex items-center justify-between transition-opacity duration-300 z-30 ${
+        className={`absolute bottom-0 left-0 right-0 p-3 sm:p-6 bg-gradient-to-t from-black/95 via-black/60 to-transparent transition-opacity duration-300 z-30 ${
           controlsVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
+        <div
+          onPointerMove={handleSpecularPointerMove}
+          className="cine-glass-player cine-glass-specular border rounded-2xl px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2 min-w-0"
+        >
         {/* Left: Play/Pause, Prev/Next Channel, Volume */}
-        <div className="flex items-center space-x-3 sm:space-x-5">
+        <div className="flex items-center space-x-2 sm:space-x-5 min-w-0">
           <button
             onClick={togglePlay}
-            className="p-2.5 sm:p-3 rounded-full bg-white text-black hover:bg-neutral-200 transition-all shadow-lg active:scale-95 cursor-pointer"
+            className="p-2.5 sm:p-3 rounded-full bg-white text-black hover:bg-neutral-200 transition-all shadow-lg active:scale-95 cursor-pointer shrink-0"
             title={isPlaying ? 'Pausar (Espaço)' : 'Reproduzir (Espaço)'}
           >
             {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
           </button>
 
           {/* Zapping Prev / Next Buttons */}
-          <div className="flex items-center space-x-1 bg-black/50 border border-neutral-800 rounded-lg p-1">
+          <div className="flex items-center space-x-0.5 sm:space-x-1 bg-black/50 border border-neutral-800 rounded-lg p-0.5 sm:p-1 shrink-0">
             <button
               onClick={handlePrevChannel}
-              className="p-2 rounded hover:bg-white/10 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 sm:p-2 rounded hover:bg-white/10 text-neutral-300 hover:text-white transition-colors cursor-pointer"
               title="Canal Anterior (Seta Cima)"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-[11px] font-mono text-neutral-400 px-1 hidden sm:inline">
+            <span className="text-[11px] font-mono text-neutral-300 px-1.5 hidden sm:inline tabular-nums">
               {currentIndex + 1} / {allChannels.length}
             </span>
             <button
               onClick={handleNextChannel}
-              className="p-2 rounded hover:bg-white/10 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 sm:p-2 rounded hover:bg-white/10 text-neutral-300 hover:text-white transition-colors cursor-pointer"
               title="Próximo Canal (Seta Baixo)"
             >
               <ChevronRight className="w-4 h-4" />
@@ -812,10 +817,10 @@ export const IptvPlayerModal: React.FC<IptvPlayerModalProps> = ({
           </div>
 
           {/* Volume Slider */}
-          <div className="flex items-center space-x-2 group">
+          <div className="flex items-center space-x-1 sm:space-x-2 group min-w-0">
             <button
               onClick={toggleMute}
-              className="p-2 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 sm:p-2 text-neutral-300 hover:text-white transition-colors cursor-pointer shrink-0"
               title="Mudo (M)"
             >
               {isMuted || volume === 0 ? <VolumeX className="w-5 h-5 text-red-400" /> : <Volume2 className="w-5 h-5" />}
@@ -827,13 +832,13 @@ export const IptvPlayerModal: React.FC<IptvPlayerModalProps> = ({
               step="0.05"
               value={isMuted ? 0 : volume}
               onChange={handleVolumeChange}
-              className="w-16 sm:w-24 h-1 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-[#E50914]"
+              className="hidden sm:block w-24 h-1 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-[#E50914]"
             />
           </div>
         </div>
 
         {/* Right Controls: Mode Toggle, Fullscreen */}
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
           <button
             onClick={() => {
               const nextMode: StreamMode =
@@ -841,7 +846,7 @@ export const IptvPlayerModal: React.FC<IptvPlayerModalProps> = ({
               setStreamMode(nextMode);
               loadStream(channel.url, nextMode);
             }}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center space-x-1.5 transition-all border cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold flex items-center space-x-1.5 transition-all border cursor-pointer ${
               streamMode === 'transmux'
                 ? 'bg-purple-950/60 border-purple-700 text-purple-300'
                 : streamMode === 'proxy'
@@ -869,25 +874,28 @@ export const IptvPlayerModal: React.FC<IptvPlayerModalProps> = ({
 
           <button
             onClick={toggleFullscreen}
-            className="p-2.5 rounded-full bg-black/60 hover:bg-white/20 text-neutral-300 hover:text-white transition-all cursor-pointer"
+            className="p-2 sm:p-2.5 rounded-full cine-glass-player border hover:bg-white/20 text-neutral-200 hover:text-white transition-all cursor-pointer"
             title="Tela Cheia (F)"
           >
             {isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
           </button>
         </div>
+        </div>
       </div>
 
       {/* Side Channel Zapping Drawer (EPG / List style) */}
       {showChannelList && (
-        <div className="absolute top-0 right-0 bottom-0 w-80 sm:w-96 bg-[#141414]/95 backdrop-blur-xl border-l border-neutral-800 z-40 flex flex-col shadow-2xl animate-in slide-in-from-right duration-200">
-          <div className="p-4 border-b border-neutral-800 flex items-center justify-between">
+        <div className="absolute top-0 right-0 bottom-0 w-[min(24rem,100vw)] cine-glass-modal border-l z-40 flex flex-col">
+          <div className="p-4 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <List className="w-5 h-5 text-[#E50914]" />
               <h2 className="text-white font-bold text-sm sm:text-base">Guia de Canais</h2>
             </div>
             <button
+              type="button"
               onClick={() => setShowChannelList(false)}
-              className="p-1 text-neutral-400 hover:text-white rounded-md hover:bg-white/10 transition-colors"
+              aria-label="Fechar guia de canais"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center text-neutral-300 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>

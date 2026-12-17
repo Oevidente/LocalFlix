@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Film, Plus, HardDrive, Search, Tv, Radio, Sparkles, Home, MoreVertical, X, FolderPlus, Network, Smartphone } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
 import { MobileAccessBanner } from './MobileAccessBanner';
+import { handleSpecularPointerMove } from './MotionPrimitives';
 
 interface NavbarProps {
   activeTab: 'all' | 'series' | 'movie' | 'channels';
@@ -32,6 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [showMobileAccess, setShowMobileAccess] = useState(false);
   const desktopSearchInputRef = useRef<HTMLInputElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
 
   const isExpanded = isSearchOpen || Boolean(searchQuery && searchQuery.trim().length > 0);
 
@@ -72,94 +75,107 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Top Header Navbar */}
       <header
         id="navbar"
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 w-full ${
+        onPointerMove={isScrolled ? handleSpecularPointerMove : undefined}
+        className={`fixed top-0 left-0 right-0 z-40 transition-[background-color,box-shadow,backdrop-filter,padding,border-color] duration-200 w-full ${
           isScrolled
-            ? 'bg-[#141414]/95 backdrop-blur-md shadow-2xl py-2.5 sm:py-3 border-b border-white/5'
-            : 'bg-gradient-to-b from-black/95 via-black/60 to-transparent py-3 sm:py-4'
+            ? 'cine-glass-navbar cine-glass-specular py-2 sm:py-2.5 border-b'
+            : 'bg-gradient-to-b from-black/95 via-black/65 to-transparent py-2.5 sm:py-3.5 border-b border-transparent'
         }`}
       >
         <div className="px-4 sm:px-6 lg:px-8 flex items-center justify-between w-full min-w-0 gap-2 md:gap-3 lg:gap-4">
           {/* Left: Brand Logo + Desktop Navigation / Expanding Search Bar */}
           <div className="flex items-center flex-1 min-w-0 mr-1 sm:mr-2 lg:mr-4">
             {/* Brand Logo */}
-            <div
+            <button
+              type="button"
               id="brand-logo"
               onClick={() => {
                 onTabChange('all');
                 setShowMobileMenu(false);
               }}
-              className="cursor-pointer flex items-center space-x-1.5 sm:space-x-2 shrink-0 group select-none mr-2 sm:mr-4 md:mr-3 lg:mr-6"
+              className="cursor-pointer flex items-center space-x-2 shrink-0 group select-none mr-2 sm:mr-4 md:mr-3 lg:mr-6 py-1 rounded-lg text-left"
             >
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded bg-[#E50914] flex items-center justify-center font-black text-white text-base sm:text-xl tracking-tighter shadow-lg shadow-red-950/40 shrink-0">
+              <div className="w-8 h-8 rounded-md bg-[#E50914] flex items-center justify-center font-black text-white text-lg sm:text-xl tracking-tighter shadow-lg shadow-red-950/40 shrink-0">
                 C
               </div>
-              <span className="text-base sm:text-xl lg:text-2xl font-black tracking-wider text-[#E50914] uppercase drop-shadow-md">
+              <span className="text-base sm:text-xl lg:text-2xl font-black tracking-wider text-[#E50914] uppercase drop-shadow-md whitespace-nowrap">
                 Cine<span className="text-white">Local</span>
               </span>
-            </div>
+            </button>
 
-            {/* Desktop Navigation Links (Smoothly fades out and collapses when search expands) */}
+            {/* Desktop Navigation Links */}
             <nav
-              className={`hidden md:flex items-center space-x-1.5 md:space-x-2 lg:space-x-4 xl:space-x-6 text-xs lg:text-sm font-medium transition-all duration-300 shrink-0 ${
-                isExpanded ? 'opacity-0 scale-95 pointer-events-none w-0 overflow-hidden' : 'opacity-100 scale-100'
+              aria-label="Navegação principal"
+              className={`hidden md:flex items-center space-x-1 lg:space-x-2 xl:space-x-4 text-xs lg:text-sm font-medium transition-opacity duration-200 shrink-0 ${
+                isExpanded ? 'opacity-0 pointer-events-none w-0 overflow-hidden' : 'opacity-100'
               }`}
             >
               <button
                 id="nav-tab-all"
                 onClick={() => onTabChange('all')}
-                className={`px-1.5 lg:px-2 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                  activeTab === 'all' ? 'text-white font-semibold' : 'text-neutral-400 hover:text-neutral-200'
+                aria-current={activeTab === 'all' ? 'page' : undefined}
+                className={`cine-btn-primary relative h-9 px-3 lg:px-3.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center ${
+                  activeTab === 'all'
+                    ? 'bg-[#E50914] text-white font-semibold shadow-md shadow-red-950/40'
+                    : 'text-neutral-300 hover:text-white hover:bg-white/10'
                 }`}
               >
-                Início
+                <span>Início</span>
               </button>
               <button
                 id="nav-tab-series"
                 onClick={() => onTabChange('series')}
-                className={`px-1.5 lg:px-2 py-1 rounded-md transition-colors flex items-center space-x-1 cursor-pointer whitespace-nowrap ${
-                  activeTab === 'series' ? 'text-white font-semibold' : 'text-neutral-400 hover:text-neutral-200'
+                aria-current={activeTab === 'series' ? 'page' : undefined}
+                className={`cine-btn-primary relative h-9 px-3 lg:px-3.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeTab === 'series'
+                    ? 'bg-[#E50914] text-white font-semibold shadow-md shadow-red-950/40'
+                    : 'text-neutral-300 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <Tv className="w-3.5 h-3.5 mr-1 inline shrink-0" />
-                Séries
+                <Tv className="w-3.5 h-3.5 shrink-0" />
+                <span>Séries</span>
               </button>
               <button
                 id="nav-tab-movie"
                 onClick={() => onTabChange('movie')}
-                className={`px-1.5 lg:px-2 py-1 rounded-md transition-colors flex items-center space-x-1 cursor-pointer whitespace-nowrap ${
-                  activeTab === 'movie' ? 'text-white font-semibold' : 'text-neutral-400 hover:text-neutral-200'
+                aria-current={activeTab === 'movie' ? 'page' : undefined}
+                className={`cine-btn-primary relative h-9 px-3 lg:px-3.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeTab === 'movie'
+                    ? 'bg-[#E50914] text-white font-semibold shadow-md shadow-red-950/40'
+                    : 'text-neutral-300 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <Film className="w-3.5 h-3.5 mr-1 inline shrink-0" />
-                Filmes
+                <Film className="w-3.5 h-3.5 shrink-0" />
+                <span>Filmes</span>
               </button>
               <button
                 id="nav-tab-channels"
                 onClick={() => onTabChange('channels')}
-                className={`transition-all flex items-center space-x-1.5 px-2 lg:px-2.5 py-1 rounded-full cursor-pointer whitespace-nowrap shrink-0 ${
+                aria-current={activeTab === 'channels' ? 'page' : undefined}
+                className={`cine-btn-primary h-9 transition-colors flex items-center gap-1.5 px-3 lg:px-3.5 rounded-lg cursor-pointer whitespace-nowrap shrink-0 border ${
                   activeTab === 'channels'
-                    ? 'bg-red-600/30 text-red-400 border border-red-500/50 font-bold shadow-sm shadow-red-950/50'
-                    : 'text-neutral-400 hover:text-red-400 hover:bg-red-950/20'
+                    ? 'bg-[#E50914] text-white border-[#E50914] font-semibold shadow-md shadow-red-950/40'
+                    : 'text-neutral-300 border-transparent hover:text-white hover:bg-red-950/35 hover:border-red-500/35'
                 }`}
               >
-                <Radio className="w-3.5 h-3.5 text-red-500 animate-pulse shrink-0" />
+                <Radio className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'channels' ? 'text-white' : 'text-red-500'} cine-live-pulse`} />
                 <span className="hidden xl:inline">Canais </span>
                 <span>Ao Vivo</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 cine-live-pulse ${activeTab === 'channels' ? 'bg-white' : 'bg-red-500'}`} />
               </button>
             </nav>
 
             {/* Expanded Search Bar filling space dynamically right after CineLocal logo */}
             <div
               ref={searchContainerRef}
-              className={`hidden md:flex items-center transition-all duration-300 ease-out ${
+              className={`hidden md:flex items-center transition-all duration-200 ease-out ${
                 isExpanded
                   ? 'flex-1 opacity-100 max-w-full'
                   : 'w-0 opacity-0 pointer-events-none overflow-hidden'
               }`}
             >
-              <div className="relative flex items-center w-full bg-[#181818]/95 border border-neutral-700/80 hover:border-neutral-600 focus-within:border-neutral-400 focus-within:ring-1 focus-within:ring-neutral-400/20 rounded-full px-3.5 py-1.5 lg:py-2 text-xs lg:text-sm transition-all shadow-inner">
-                <Search className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-neutral-400 mr-2 shrink-0" />
+              <div className="relative flex items-center w-full h-9 lg:h-10 bg-[#181818] border border-white/20 hover:border-white/30 focus-within:border-white/60 rounded-lg px-3.5 text-xs lg:text-sm transition-colors">
+                <Search className="w-4 h-4 text-neutral-400 mr-2.5 shrink-0" />
                 <input
                   ref={desktopSearchInputRef}
                   id="search-input"
@@ -167,7 +183,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="Buscar filmes, séries, atores, diretores..."
-                  className="bg-transparent border-none text-white focus:outline-none w-full text-xs lg:text-sm placeholder-neutral-400"
+                  className="bg-transparent border-none text-white focus:outline-none w-full text-sm placeholder-neutral-400"
                   onKeyDown={(e) => {
                     if (e.key === 'Escape') {
                       onSearchChange('');
@@ -181,18 +197,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onSearchChange('');
                       setIsSearchOpen(false);
                     }}
-                    className="text-neutral-400 hover:text-white p-1 rounded-full hover:bg-neutral-800 transition-colors ml-1 shrink-0 cursor-pointer"
+                    className="text-neutral-300 hover:text-white p-1.5 rounded-md hover:bg-white/10 transition-colors ml-1 shrink-0 cursor-pointer"
                     title="Limpar e fechar busca"
+                    aria-label="Limpar e fechar busca"
                   >
-                    <X className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                    <X className="w-4 h-4" />
                   </button>
                 ) : (
                   <button
                     onClick={() => setIsSearchOpen(false)}
-                    className="text-neutral-500 hover:text-neutral-300 p-1 rounded-full hover:bg-neutral-800/60 transition-colors ml-1 shrink-0 cursor-pointer"
+                    className="text-neutral-400 hover:text-white p-1.5 rounded-md hover:bg-white/10 transition-colors ml-1 shrink-0 cursor-pointer"
                     title="Fechar busca"
+                    aria-label="Fechar busca"
                   >
-                    <X className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
@@ -200,18 +218,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Right: Actions on Desktop & Tablet */}
-          <div className="hidden md:flex items-center gap-1.5 md:gap-2 lg:gap-2.5 xl:gap-3 shrink-0">
-            {/* Search Toggle Button (Lupa) - When clicked, hides links and expands search bar */}
+          <div className="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0">
+            {/* Search Toggle Button (Lupa) */}
             {!isExpanded && (
               <button
                 id="search-toggle-btn"
                 onClick={() => {
                   setIsSearchOpen(true);
                 }}
-                className="p-1.5 lg:p-2 text-neutral-300 hover:text-white transition-colors rounded-full hover:bg-white/10 cursor-pointer flex items-center justify-center shrink-0"
+                className="w-9 h-9 text-neutral-300 hover:text-white transition-colors rounded-lg hover:bg-white/10 cursor-pointer flex items-center justify-center shrink-0"
                 title="Buscar filmes, séries, atores, diretores..."
+                aria-label="Buscar"
               >
-                <Search className="w-4 h-4 lg:w-5 lg:h-5" />
+                <Search className="cine-icon-hover w-4 h-4 lg:w-5 lg:h-5" />
               </button>
             )}
 
@@ -219,10 +238,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="torrent-player-btn"
               onClick={onOpenTorrentModal}
-              className="h-8 lg:h-9 flex items-center gap-1 md:gap-1.5 px-2 md:px-2.5 lg:px-3 rounded-lg bg-transparent hover:bg-white/10 text-neutral-300 hover:text-white text-xs lg:text-sm font-normal transition-all border border-transparent hover:border-white/10 active:scale-95 cursor-pointer shrink-0"
+              className="h-9 flex items-center gap-1.5 px-2.5 lg:px-3 rounded-lg bg-transparent hover:bg-white/10 text-neutral-300 hover:text-white text-xs lg:text-sm font-medium transition-colors border border-transparent hover:border-white/10 cursor-pointer shrink-0 whitespace-nowrap"
               title="Abrir Player Torrent / Link Magnet"
             >
-              <Radio className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />
+              <Radio className="cine-icon-hover w-4 h-4 shrink-0" />
               <span className="hidden xl:inline">Player </span>
               <span>Torrent</span>
             </button>
@@ -232,10 +251,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 id="storage-nodes-navbar-btn"
                 onClick={onOpenStorageNodesModal}
-                className="h-8 lg:h-9 flex items-center gap-1 md:gap-1.5 px-2 md:px-2.5 lg:px-3 rounded-lg bg-transparent hover:bg-white/10 text-neutral-300 hover:text-white text-xs lg:text-sm font-normal transition-all border border-transparent hover:border-white/10 active:scale-95 cursor-pointer shrink-0"
+                className="h-9 flex items-center gap-1.5 px-2.5 lg:px-3 rounded-lg bg-transparent hover:bg-white/10 text-neutral-300 hover:text-white text-xs lg:text-sm font-medium transition-colors border border-transparent hover:border-white/10 cursor-pointer shrink-0 whitespace-nowrap"
                 title="Nuvem Multi-PC (Conectar 2º PC / Tailscale)"
               >
-                <Network className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />
+                <Network className="cine-icon-hover w-4 h-4 shrink-0" />
                 <span className="hidden xl:inline">Nuvem </span>
                 <span>Multi-PC</span>
               </button>
@@ -245,10 +264,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="add-folder-btn"
               onClick={onOpenAddModal}
-              className="h-8 lg:h-9 flex items-center gap-1 md:gap-1.5 px-2 md:px-2.5 lg:px-3.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs lg:text-sm font-medium transition-all active:scale-95 cursor-pointer shrink-0"
+              className="h-9 flex items-center gap-1.5 px-3 lg:px-3.5 rounded-lg bg-white/12 hover:bg-white/20 border border-white/10 text-white text-xs lg:text-sm font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
               title="Adicionar pasta do PC pelo explorador nativo"
             >
-              <Plus className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-[#E50914] shrink-0" />
+              <Plus className="cine-icon-hover w-4 h-4 text-[#E50914] shrink-0" />
               <span className="hidden xl:inline">Adicionar </span>
               <span>Pasta</span>
               <span className="hidden 2xl:inline"> PC</span>
@@ -262,10 +281,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 id="tmdb-config-navbar-btn"
                 onClick={onOpenTmdbModal}
-                className="p-1.5 lg:p-2 text-neutral-300 hover:text-white rounded-md hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                className="w-9 h-9 flex items-center justify-center text-neutral-300 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer shrink-0"
                 title="Configurar TMDb (Capas e Sinopses)"
+                aria-label="Configurar TMDb"
               >
-                <Sparkles className="w-4 h-4 lg:w-5 lg:h-5" />
+                <Sparkles className="cine-icon-hover w-4 h-4 lg:w-5 lg:h-5" />
               </button>
             )}
 
@@ -273,62 +293,67 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="system-status-btn"
               onClick={onOpenSystemModal}
-              className="p-1.5 lg:p-2 text-neutral-300 hover:text-white rounded-md hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 flex items-center justify-center text-neutral-300 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer shrink-0"
               title="Status do Sistema e Portabilidade"
+              aria-label="Status do Sistema"
             >
-              <HardDrive className="w-4 h-4 lg:w-5 lg:h-5" />
+              <HardDrive className="cine-icon-hover w-4 h-4 lg:w-5 lg:h-5" />
             </button>
 
             <button
               id="mobile-access-btn"
               onClick={() => setShowMobileAccess((isOpen) => !isOpen)}
-              className="p-1.5 lg:p-2 text-neutral-300 hover:text-white rounded-md hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors cursor-pointer shrink-0 ${
+                showMobileAccess
+                  ? 'bg-white/15 text-white border border-white/20'
+                  : 'text-neutral-300 hover:text-white hover:bg-white/10'
+              }`}
               title="Acesso no celular"
               aria-label="Acesso no celular"
               aria-expanded={showMobileAccess}
             >
-              <Smartphone className="w-4 h-4 lg:w-5 lg:h-5" />
+              <Smartphone className="cine-icon-hover w-4 h-4 lg:w-5 lg:h-5" />
             </button>
           </div>
 
-          {/* Right: Actions on Mobile */}
-          <div className="flex md:hidden items-center space-x-1 sm:space-x-2 shrink-0">
-            {/* Search Toggle Icon */}
+          {/* Right: Actions on Mobile (44px+ touch targets) */}
+          <div className="flex md:hidden items-center gap-1.5 shrink-0">
             <button
               id="mobile-search-toggle"
               onClick={() => setIsSearchOpen(true)}
-              className="p-2 text-neutral-200 hover:text-white active:bg-white/10 rounded-full transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] text-neutral-200 hover:text-white active:bg-white/10 rounded-lg transition-colors cursor-pointer flex items-center justify-center"
               title="Buscar"
+              aria-label="Buscar"
             >
               <Search className="w-5 h-5" />
             </button>
 
-            {/* Add Folder PC Button (Compact) */}
             <button
               id="mobile-add-folder-btn"
               onClick={onOpenAddModal}
-              className="p-2 bg-[#E50914] text-white rounded-lg active:scale-95 transition-all shadow cursor-pointer flex items-center justify-center"
+              className="min-w-[44px] min-h-[44px] bg-[#E50914] hover:bg-[#c90812] text-white rounded-lg active:scale-95 transition-colors shadow cursor-pointer flex items-center justify-center"
               title="Adicionar Pasta do PC"
+              aria-label="Adicionar Pasta do PC"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-5 h-5" />
             </button>
 
-            {/* Player Torrent Button (Compact) */}
             <button
               id="mobile-torrent-btn"
               onClick={onOpenTorrentModal}
-              className="p-2 bg-zinc-800 text-amber-400 border border-zinc-700 rounded-lg active:scale-95 transition-all cursor-pointer flex items-center justify-center"
+              className="min-w-[44px] min-h-[44px] bg-[#181818] text-amber-400 border border-white/15 hover:border-white/30 rounded-lg active:scale-95 transition-colors cursor-pointer flex items-center justify-center"
               title="Player Torrent"
+              aria-label="Player Torrent"
             >
-              <Radio className="w-4 h-4" />
+              <Radio className="w-5 h-5" />
             </button>
 
-            {/* Mobile Menu Options (Drawer Sheet) */}
             <button
               id="mobile-menu-toggle"
               onClick={() => setShowMobileMenu(!showMobileMenu)}
-              className="p-2 text-neutral-300 hover:text-white active:bg-white/10 rounded-lg transition-colors cursor-pointer flex items-center justify-center"
+              className="min-w-[44px] min-h-[44px] text-neutral-200 hover:text-white active:bg-white/10 rounded-lg transition-colors cursor-pointer flex items-center justify-center"
               title="Menu de Ferramentas"
+              aria-label="Menu de Ferramentas"
             >
               <MoreVertical className="w-5 h-5" />
             </button>
@@ -337,8 +362,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Mobile Fullscreen Header Search Bar Overlay */}
         {isExpanded && (
-          <div className="md:hidden absolute inset-0 bg-[#141414] px-3 sm:px-6 flex items-center justify-between z-50 animate-in fade-in duration-150 border-b border-neutral-800">
-            <div className="flex items-center flex-1 bg-neutral-900 border border-neutral-700 rounded-full px-3 py-1.5 text-sm mr-2">
+          <div className="md:hidden absolute inset-0 bg-[#141414] px-3 sm:px-4 flex items-center justify-between gap-2 z-50 border-b border-white/10">
+            <div className="flex items-center flex-1 min-h-[42px] bg-[#181818] border border-white/20 focus-within:border-white/50 rounded-lg px-3 py-1.5">
               <Search className="w-4 h-4 text-neutral-400 mr-2 shrink-0" />
               <input
                 id="mobile-search-input"
@@ -346,15 +371,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Buscar filmes, séries, atores, diretores..."
-                className="bg-transparent border-none text-white focus:outline-none w-full text-xs sm:text-sm"
+                className="bg-transparent border-none text-white focus:outline-none w-full text-base sm:text-sm placeholder-neutral-400"
                 autoFocus
               />
               {searchQuery && (
                 <button
                   onClick={() => onSearchChange('')}
-                  className="p-1 text-neutral-400 hover:text-white"
+                  className="p-2 text-neutral-300 hover:text-white"
+                  aria-label="Limpar busca"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>
@@ -363,64 +389,82 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setIsSearchOpen(false);
                 onSearchChange('');
               }}
-              className="text-xs font-semibold text-neutral-300 hover:text-white px-3 py-1.5 rounded-lg bg-neutral-800 shrink-0 cursor-pointer"
+              className="min-h-[42px] text-sm font-semibold text-neutral-200 hover:text-white px-3.5 rounded-lg bg-[#202020] border border-white/10 shrink-0 cursor-pointer"
             >
               Fechar
             </button>
           </div>
         )}
 
-        {showMobileAccess && (
-          <div className="absolute right-3 top-full mt-2 w-[min(96vw,56rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto shadow-2xl">
-            <MobileAccessBanner onCloseBanner={() => setShowMobileAccess(false)} />
-          </div>
-        )}
+        <AnimatePresence>
+          {showMobileAccess && (
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, y: -8, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={prefersReduced ? { opacity: 0, transition: { duration: 0.01 } } : { opacity: 0, y: -6, scale: 0.985 }}
+              transition={prefersReduced ? { duration: 0.01 } : { duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute left-3 right-3 sm:left-auto sm:right-6 lg:right-8 top-full mt-2 w-auto sm:w-[min(92vw,52rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto shadow-2xl rounded-xl cine-glass-modal border"
+            >
+              <MobileAccessBanner onCloseBanner={() => setShowMobileAccess(false)} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Mobile Drawer / Action Sheet Modal */}
-      {showMobileMenu && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200 md:hidden"
-          onClick={() => setShowMobileMenu(false)}
-        >
-          <div
-            className="w-full max-w-md bg-[#181818] rounded-t-2xl sm:rounded-2xl border-t sm:border border-white/10 p-5 text-neutral-200 space-y-4 shadow-2xl animate-in slide-in-from-bottom duration-200"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {showMobileMenu && (
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReduced ? { opacity: 0, transition: { duration: 0.01 } } : { opacity: 0 }}
+            transition={prefersReduced ? { duration: 0.01 } : { duration: 0.18, ease: 'easeOut' }}
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 md:hidden"
+            onClick={() => setShowMobileMenu(false)}
           >
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={prefersReduced ? { opacity: 0, transition: { duration: 0.01 } } : { opacity: 0, y: 20, scale: 0.985 }}
+              transition={prefersReduced ? { duration: 0.01 } : { duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full max-w-md cine-glass-modal rounded-t-2xl sm:rounded-2xl border-t sm:border p-5 pb-7 text-neutral-200 space-y-4 shadow-2xl max-h-[88dvh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
             {/* Sheet Handle */}
-            <div className="w-12 h-1 bg-neutral-700 rounded-full mx-auto mb-2 sm:hidden" />
+            <div className="w-12 h-1 bg-neutral-600 rounded-full mx-auto mb-2 sm:hidden" />
 
             {/* Title & Close */}
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
-              <div className="flex items-center space-x-2">
-                <div className="w-7 h-7 rounded bg-[#E50914] flex items-center justify-center font-black text-white text-base">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center space-x-2.5">
+                <div className="w-8 h-8 rounded-md bg-[#E50914] flex items-center justify-center font-black text-white text-base">
                   C
                 </div>
                 <span className="font-bold text-white text-base">Ferramentas CineLocal</span>
               </div>
               <button
                 onClick={() => setShowMobileMenu(false)}
-                className="p-1.5 rounded-full bg-neutral-800 text-neutral-400 hover:text-white"
+                className="min-w-[40px] min-h-[40px] rounded-full bg-white/10 text-neutral-300 hover:text-white flex items-center justify-center"
+                aria-label="Fechar menu"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Menu Action List */}
-            <div className="space-y-2 text-sm">
+            <div className="space-y-2.5 text-sm">
               <button
                 onClick={() => {
                   setShowMobileMenu(false);
                   setShowMobileAccess(true);
                 }}
-                className="w-full flex items-center space-x-3 p-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-left transition cursor-pointer"
+                className="w-full flex items-center space-x-3 p-3.5 min-h-[56px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-left transition-colors cursor-pointer"
               >
-                <div className="p-2 rounded-lg bg-neutral-800 text-neutral-300">
+                <div className="p-2 rounded-lg bg-white/10 text-neutral-200 shrink-0">
                   <Smartphone className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="font-semibold text-white">Acesso no Celular</div>
-                  <div className="text-xs text-neutral-400">Endereço e instruções para outros dispositivos</div>
+                  <div className="text-xs text-neutral-300">Endereço e instruções para outros dispositivos</div>
                 </div>
               </button>
 
@@ -429,14 +473,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setShowMobileMenu(false);
                   onOpenAddModal();
                 }}
-                className="w-full flex items-center space-x-3 p-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-left transition cursor-pointer"
+                className="w-full flex items-center space-x-3 p-3.5 min-h-[56px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-left transition-colors cursor-pointer"
               >
-                <div className="p-2 rounded-lg bg-red-600/20 text-[#E50914]">
+                <div className="p-2 rounded-lg bg-red-600/20 text-[#E50914] shrink-0">
                   <FolderPlus className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="font-semibold text-white">Adicionar Pasta do PC</div>
-                  <div className="text-xs text-neutral-400">Escaneie vídeos do seu computador ou pendrive</div>
+                  <div className="text-xs text-neutral-300">Escaneie vídeos do seu computador ou pendrive</div>
                 </div>
               </button>
 
@@ -445,14 +489,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setShowMobileMenu(false);
                   onOpenTorrentModal();
                 }}
-                className="w-full flex items-center space-x-3 p-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-left transition cursor-pointer"
+                className="w-full flex items-center space-x-3 p-3.5 min-h-[56px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-left transition-colors cursor-pointer"
               >
-                <div className="p-2 rounded-lg bg-amber-500/20 text-amber-400">
+                <div className="p-2 rounded-lg bg-amber-500/20 text-amber-400 shrink-0">
                   <Radio className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="font-semibold text-white">Player Torrent & Magnet</div>
-                  <div className="text-xs text-neutral-400">Reproduza vídeos diretamente por links P2P</div>
+                  <div className="text-xs text-neutral-300">Reproduza vídeos diretamente por links P2P</div>
                 </div>
               </button>
 
@@ -462,14 +506,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setShowMobileMenu(false);
                     onOpenStorageNodesModal();
                   }}
-                  className="w-full flex items-center space-x-3 p-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-left transition cursor-pointer"
+                  className="w-full flex items-center space-x-3 p-3.5 min-h-[56px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-left transition-colors cursor-pointer"
                 >
-                  <div className="p-2 rounded-lg bg-purple-500/20 text-purple-400">
+                  <div className="p-2 rounded-lg bg-purple-500/20 text-purple-300 shrink-0">
                     <Network className="w-5 h-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-semibold text-white">Nuvem Privada Multi-PC</div>
-                    <div className="text-xs text-neutral-400">Conecte computadores em outros estados (Piauí / PE) via Tailscale</div>
+                    <div className="text-xs text-neutral-300">Conecte computadores em outros estados (Piauí / PE) via Tailscale</div>
                   </div>
                 </button>
               )}
@@ -480,14 +524,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setShowMobileMenu(false);
                     onOpenTmdbModal();
                   }}
-                  className="w-full flex items-center space-x-3 p-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-left transition cursor-pointer"
+                  className="w-full flex items-center space-x-3 p-3.5 min-h-[56px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-left transition-colors cursor-pointer"
                 >
-                  <div className="p-2 rounded-lg bg-pink-500/20 text-pink-400">
+                  <div className="p-2 rounded-lg bg-pink-500/20 text-pink-300 shrink-0">
                     <Sparkles className="w-5 h-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-semibold text-white">Capas e Sinopses (TMDb)</div>
-                    <div className="text-xs text-neutral-400">Configurar metadados automáticos em HD</div>
+                    <div className="text-xs text-neutral-300">Configurar metadados automáticos em HD</div>
                   </div>
                 </button>
               )}
@@ -497,82 +541,85 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setShowMobileMenu(false);
                   onOpenSystemModal();
                 }}
-                className="w-full flex items-center space-x-3 p-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-left transition cursor-pointer"
+                className="w-full flex items-center space-x-3 p-3.5 min-h-[56px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-left transition-colors cursor-pointer"
               >
-                <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
+                <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-300 shrink-0">
                   <HardDrive className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="font-semibold text-white">Status do Sistema e Portabilidade</div>
-                  <div className="text-xs text-neutral-400">Verifique o FFmpeg, acelerador de vídeo e dados local</div>
+                  <div className="text-xs text-neutral-300">Verifique o FFmpeg, acelerador de vídeo e dados local</div>
                 </div>
               </button>
 
-              <div className="pt-2 flex items-center justify-between">
-                <div
+              <div className="pt-2 flex items-center justify-between gap-2 flex-wrap">
+                <button
+                  type="button"
                   onClick={() => {
                     setShowMobileMenu(false);
                     onOpenSystemModal();
                   }}
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-800/60 text-emerald-400 text-xs font-mono cursor-pointer"
+                  className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-emerald-950/60 border border-emerald-700/60 text-emerald-300 text-xs font-mono cursor-pointer"
                 >
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   <span>100% Offline (Local)</span>
-                </div>
+                </button>
 
                 <PWAInstallButton />
               </div>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Modern Mobile Bottom Navigation Bar (Barra de Navegação Inferior) */}
+      {/* Mobile Bottom Navigation Bar */}
       <nav
         id="mobile-bottom-nav"
-        className="fixed bottom-0 left-0 right-0 z-40 bg-[#141414]/95 backdrop-blur-xl border-t border-white/10 md:hidden px-2 py-1.5 flex items-center justify-around shadow-2xl"
+        aria-label="Navegação inferior"
+        className="fixed bottom-0 left-0 right-0 z-40 cine-glass-navbar border-t md:hidden px-2 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] flex items-center justify-around"
       >
         <button
           onClick={() => onTabChange('all')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors cursor-pointer ${
-            activeTab === 'all' ? 'text-[#E50914] font-semibold' : 'text-neutral-400 hover:text-neutral-200'
+          className={`flex flex-col items-center justify-center flex-1 min-h-[48px] py-1 rounded-lg transition-colors cursor-pointer ${
+            activeTab === 'all' ? 'text-[#E50914] font-semibold' : 'text-neutral-300 hover:text-white'
           }`}
         >
           <Home className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px]">Início</span>
+          <span className="text-[11px] leading-tight">Início</span>
         </button>
 
         <button
           onClick={() => onTabChange('series')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors cursor-pointer ${
-            activeTab === 'series' ? 'text-[#E50914] font-semibold' : 'text-neutral-400 hover:text-neutral-200'
+          className={`flex flex-col items-center justify-center flex-1 min-h-[48px] py-1 rounded-lg transition-colors cursor-pointer ${
+            activeTab === 'series' ? 'text-[#E50914] font-semibold' : 'text-neutral-300 hover:text-white'
           }`}
         >
           <Tv className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px]">Séries</span>
+          <span className="text-[11px] leading-tight">Séries</span>
         </button>
 
         <button
           onClick={() => onTabChange('movie')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors cursor-pointer ${
-            activeTab === 'movie' ? 'text-[#E50914] font-semibold' : 'text-neutral-400 hover:text-neutral-200'
+          className={`flex flex-col items-center justify-center flex-1 min-h-[48px] py-1 rounded-lg transition-colors cursor-pointer ${
+            activeTab === 'movie' ? 'text-[#E50914] font-semibold' : 'text-neutral-300 hover:text-white'
           }`}
         >
           <Film className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px]">Filmes</span>
+          <span className="text-[11px] leading-tight">Filmes</span>
         </button>
 
         <button
           onClick={() => onTabChange('channels')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors cursor-pointer relative ${
-            activeTab === 'channels' ? 'text-red-500 font-bold' : 'text-neutral-400 hover:text-red-400'
+          className={`flex flex-col items-center justify-center flex-1 min-h-[48px] py-1 rounded-lg transition-colors cursor-pointer relative ${
+            activeTab === 'channels' ? 'text-[#E50914] font-bold' : 'text-neutral-300 hover:text-red-400'
           }`}
         >
           <div className="relative">
             <Radio className="w-5 h-5 mb-0.5" />
-            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-red-500 cine-live-pulse" />
           </div>
-          <span className="text-[10px]">Ao Vivo</span>
+          <span className="text-[11px] leading-tight">Ao Vivo</span>
         </button>
       </nav>
     </>

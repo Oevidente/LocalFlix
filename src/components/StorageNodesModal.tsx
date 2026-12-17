@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { AnimatePresence } from 'motion/react';
 import {
   X,
   Server,
@@ -15,6 +16,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { StorageNode } from '../types';
+import { ModalMotionBackdrop, ModalMotionPanel } from './MotionPrimitives';
 
 interface StorageNodesModalProps {
   isOpen: boolean;
@@ -187,29 +189,37 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-neutral-900 border border-neutral-800 rounded-xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+    <AnimatePresence>
+      {isOpen && (
+        <ModalMotionBackdrop
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm"
+          onClick={onClose}
+        >
+          <ModalMotionPanel
+            className="cine-glass-modal border rounded-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800 bg-neutral-900/90">
-          <div className="flex items-center space-x-3">
-            <div className="p-2 rounded-lg bg-[#E50914]/10 text-[#E50914] border border-[#E50914]/20">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-white/[0.03]">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="p-2 rounded-xl bg-[#E50914]/15 text-[#E50914] border border-[#E50914]/30 shrink-0">
               <Network className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-base font-semibold text-white tracking-tight">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
                 Nuvem Privada Multi-PC
               </h2>
-              <p className="text-xs text-neutral-400">
+              <p className="text-xs text-neutral-300">
                 Interligue múltiplos computadores em estados diferentes via Tailscale
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-neutral-400 hover:text-white rounded-lg hover:bg-neutral-800 transition-colors"
+            aria-label="Fechar"
+            className="min-w-[40px] min-h-[40px] rounded-full bg-white/[0.06] hover:bg-neutral-700 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
             title="Fechar"
           >
             <X className="w-5 h-5" />
@@ -217,10 +227,11 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
         </div>
 
         {/* Tab switcher */}
-        <div className="flex items-center border-b border-neutral-800 px-5 bg-neutral-950/40">
+        <div className="flex items-center border-b border-white/10 px-5 bg-[#141414] overflow-x-auto no-scrollbar">
           <button
+            type="button"
             onClick={() => setActiveTab('nodes')}
-            className={`py-2.5 px-3 text-xs font-medium border-b-2 transition-colors flex items-center space-x-2 ${
+            className={`min-h-[44px] py-2.5 px-3 text-xs font-medium border-b-2 transition-colors flex items-center space-x-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'nodes'
                 ? 'border-[#E50914] text-white'
                 : 'border-transparent text-neutral-400 hover:text-neutral-200'
@@ -228,11 +239,12 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
           >
             <Server className="w-3.5 h-3.5" />
             <span>Computadores & Armazenamentos</span>
-            <span className="text-[11px] text-neutral-500 font-mono">({nodes.length})</span>
+            <span className="text-[11px] text-neutral-400 font-mono tabular-nums">({nodes.length})</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('guide')}
-            className={`py-2.5 px-3 text-xs font-medium border-b-2 transition-colors flex items-center space-x-2 ${
+            className={`min-h-[44px] py-2.5 px-3 text-xs font-medium border-b-2 transition-colors flex items-center space-x-2 whitespace-nowrap cursor-pointer ${
               activeTab === 'guide'
                 ? 'border-[#E50914] text-white'
                 : 'border-transparent text-neutral-400 hover:text-neutral-200'
@@ -248,8 +260,8 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
           {activeTab === 'nodes' ? (
             <>
               {/* Header actions */}
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-neutral-400">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs text-neutral-300">
                   Nós de armazenamento conectados à sua malha privada
                 </span>
                 <div className="flex items-center space-x-2">
@@ -257,7 +269,7 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
                     type="button"
                     onClick={() => fetchNodes(true)}
                     disabled={checking}
-                    className="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs text-neutral-200 transition-colors disabled:opacity-50"
+                    className="min-h-[38px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#202020] hover:bg-neutral-700 border border-white/10 text-xs text-neutral-100 transition-colors disabled:opacity-50 cursor-pointer"
                     title="Verificar status e latência de todos os computadores"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${checking ? 'animate-spin' : ''}`} />
@@ -271,7 +283,7 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
                         setTestResult(null);
                         setSaveError(null);
                       }}
-                      className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#E50914] hover:bg-[#b80710] text-xs font-medium text-white transition-colors shadow-sm"
+                      className="cine-btn-primary min-h-[38px] flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg bg-[#E50914] hover:bg-[#b80710] text-xs font-semibold text-white transition-colors shadow-sm cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Adicionar 2º PC</span>
@@ -284,9 +296,9 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
               {showAddForm && (
                 <form
                   onSubmit={handleSaveNode}
-                  className="bg-neutral-950 border border-neutral-800 rounded-xl p-4 space-y-3.5"
+                  className="bg-[#111111] border border-white/10 rounded-xl p-4 space-y-3.5"
                 >
-                  <div className="flex items-center justify-between pb-2 border-b border-neutral-800">
+                  <div className="flex items-center justify-between pb-2 border-b border-white/10">
                     <span className="text-xs font-medium text-white flex items-center space-x-1.5">
                       <Laptop className="w-4 h-4 text-emerald-400" />
                       <span>Conectar Segundo Computador (ex: Piauí)</span>
@@ -294,7 +306,7 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowAddForm(false)}
-                      className="text-neutral-400 hover:text-white text-xs"
+                      className="text-neutral-300 hover:text-white text-xs px-2 py-1 rounded hover:bg-white/10 cursor-pointer"
                     >
                       Cancelar
                     </button>
@@ -302,7 +314,7 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-neutral-300 mb-1">
+                      <label className="block text-xs font-medium text-neutral-200 mb-1.5">
                         Nome do Computador
                       </label>
                       <input
@@ -310,12 +322,12 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Ex: PC Piauí - Armazenamento"
-                        className="w-full bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#E50914]"
+                        className="w-full min-h-[42px] bg-[#181818] border border-white/15 rounded-lg px-3 py-2 text-base sm:text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#E50914]"
                         required
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-neutral-300 mb-1">
+                      <label className="block text-xs font-medium text-neutral-200 mb-1.5">
                         Endereço Tailscale (com porta)
                       </label>
                       <input
@@ -323,32 +335,32 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
                         value={baseUrl}
                         onChange={(e) => setBaseUrl(e.target.value)}
                         placeholder="https://100.82.15.42:3050"
-                        className="w-full bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#E50914]"
+                        className="w-full min-h-[42px] bg-[#181818] border border-white/15 rounded-lg px-3 py-2 text-base sm:text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#E50914] font-mono"
                         required
                       />
-                      <p className="text-[10px] text-neutral-400 mt-1">
-                        Dica: Pelo <strong className="text-neutral-300">start.bat</strong> padrão, o CineLocal roda em <strong className="text-emerald-400">HTTPS</strong> na porta <strong className="text-white">3050</strong> (ex: <span className="font-mono text-emerald-400">https://100.x.y.z:3050</span>).
+                      <p className="text-[11px] text-neutral-400 mt-1.5">
+                        Dica: Pelo <strong className="text-neutral-200">start.bat</strong> padrão, o CineLocal roda em <strong className="text-emerald-400">HTTPS</strong> na porta <strong className="text-white">3050</strong> (ex: <span className="font-mono text-emerald-400">https://100.x.y.z:3050</span>).
                       </p>
                     </div>
                   </div>
 
                   {/* Test button & status */}
-                  <div className="flex items-center justify-between pt-1">
-                    <div className="flex items-center space-x-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={handleTestConnection}
                         disabled={testing || !baseUrl.trim()}
-                        className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs font-medium text-neutral-200 transition-colors disabled:opacity-50"
+                        className="min-h-[38px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#202020] hover:bg-neutral-700 border border-white/10 text-xs font-medium text-neutral-100 transition-colors disabled:opacity-50 cursor-pointer"
                       >
-                        <Zap className={`w-3 h-3 ${testing ? 'animate-pulse text-amber-400' : 'text-amber-400'}`} />
+                        <Zap className={`w-3.5 h-3.5 ${testing ? 'animate-pulse text-amber-400' : 'text-amber-400'}`} />
                         <span>{testing ? 'Testando Conexão...' : 'Testar Conexão'}</span>
                       </button>
 
                       {testResult && (
                         <div className="flex items-center space-x-1.5 text-xs">
                           {testResult.ok ? (
-                            <span className="text-emerald-400 flex items-center space-x-1 font-mono">
+                            <span className="text-emerald-400 flex items-center space-x-1 font-mono tabular-nums">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>Online ({testResult.latencyMs}ms)</span>
                             </span>
@@ -367,14 +379,14 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
                     <button
                       type="submit"
                       disabled={saving || !name.trim() || !baseUrl.trim()}
-                      className="px-4 py-1.5 rounded-lg bg-[#E50914] hover:bg-[#b80710] text-xs font-medium text-white transition-colors disabled:opacity-50"
+                      className="min-h-[38px] px-4 py-1.5 rounded-lg bg-[#E50914] hover:bg-[#b80710] text-xs font-semibold text-white transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       {saving ? 'Salvando...' : 'Salvar Nó'}
                     </button>
                   </div>
 
                   {saveError && (
-                    <p className="text-xs text-red-400 bg-red-950/40 p-2 rounded border border-red-900/50">
+                    <p className="text-xs text-red-300 bg-red-950/40 p-2.5 rounded-lg border border-red-900/50">
                       {saveError}
                     </p>
                   )}
@@ -384,11 +396,11 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
               {/* Node List */}
               <div className="space-y-2.5">
                 {loading ? (
-                  <div className="text-center py-10 text-xs text-neutral-400">
+                  <div className="text-center py-10 text-xs text-neutral-300">
                     Carregando computadores conectados...
                   </div>
                 ) : nodes.length === 0 ? (
-                  <div className="text-center py-10 text-xs text-neutral-500">
+                  <div className="text-center py-10 text-xs text-neutral-400">
                     Nenhum computador cadastrado.
                   </div>
                 ) : (
@@ -397,14 +409,14 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
                     return (
                       <div
                         key={node.id}
-                        className="flex items-center justify-between p-3.5 bg-neutral-950 border border-neutral-800 rounded-xl transition-colors hover:border-neutral-700"
+                        className="flex items-center justify-between p-3.5 bg-[#111111] border border-white/10 rounded-xl transition-colors hover:border-white/20"
                       >
                         <div className="flex items-center space-x-3 min-w-0">
                           <div
                             className={`p-2 rounded-lg shrink-0 ${
                               node.isLocal
-                                ? 'bg-blue-950/50 text-blue-400 border border-blue-800/30'
-                                : 'bg-purple-950/50 text-purple-400 border border-purple-800/30'
+                                ? 'bg-blue-950/50 text-blue-400 border border-blue-800/40'
+                                : 'bg-purple-950/50 text-purple-400 border border-purple-800/40'
                             }`}
                           >
                             {node.isLocal ? (
@@ -414,17 +426,17 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
                             )}
                           </div>
                           <div className="min-w-0">
-                            <div className="flex items-center space-x-2">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                               <span className="text-xs font-semibold text-white truncate">
                                 {node.name}
                               </span>
                               {node.isLocal && (
-                                <span className="text-[10px] text-blue-400 font-mono">
+                                <span className="text-[10px] text-blue-300 font-mono">
                                   (Local · Pernambuco)
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center space-x-2 text-[11px] text-neutral-400 truncate font-mono mt-0.5">
+                            <div className="flex items-center space-x-2 text-[11px] text-neutral-300 truncate font-mono mt-0.5">
                               <span>{node.baseUrl || 'localhost'}</span>
                               <span aria-hidden="true">·</span>
                               <span className="flex items-center space-x-1">
@@ -437,7 +449,7 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
                                   {isOnline ? 'Ativo' : 'Inacessível'}
                                 </span>
                                 {node.latencyMs !== undefined && isOnline && (
-                                  <span className="text-neutral-500 tabular-nums">
+                                  <span className="text-neutral-400 tabular-nums">
                                     ({node.latencyMs}ms)
                                   </span>
                                 )}
@@ -450,7 +462,8 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeleteNode(node.id, node.name)}
-                            className="p-1.5 text-neutral-500 hover:text-red-400 rounded-lg hover:bg-neutral-800 transition-colors ml-2 shrink-0"
+                            aria-label={`Desconectar ${node.name}`}
+                            className="min-w-[36px] min-h-[36px] flex items-center justify-center text-neutral-400 hover:text-red-400 rounded-lg hover:bg-white/10 transition-colors ml-2 shrink-0 cursor-pointer"
                             title="Desconectar este PC"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -464,13 +477,13 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
             </>
           ) : (
             /* Guide Tab */
-            <div className="space-y-4 text-xs text-neutral-300">
-              <div className="p-3 bg-neutral-950 border border-neutral-800 rounded-xl space-y-2">
+            <div className="space-y-4 text-xs text-neutral-200">
+              <div className="p-3.5 bg-[#111111] border border-white/10 rounded-xl space-y-2">
                 <h3 className="font-semibold text-white flex items-center space-x-2">
                   <Network className="w-4 h-4 text-[#E50914]" />
                   <span>Como funciona a conexão Pernambuco ⇄ Piauí?</span>
                 </h3>
-                <p className="text-neutral-400 leading-relaxed">
+                <p className="text-neutral-300 leading-relaxed">
                   Operadoras de internet comuns bloqueiam portas e usam CGNAT, o que impede
                   conectar dois computadores diretamente pelo IP normal da internet sem pagar caro. O{' '}
                   <strong className="text-white">Tailscale</strong> cria uma rede virtual privada
@@ -482,49 +495,49 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
               <div className="space-y-3">
                 <h4 className="font-medium text-white">Passo a passo rápido (3 minutos):</h4>
 
-                <div className="flex space-x-3 p-3 bg-neutral-950 border border-neutral-800 rounded-xl">
-                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E50914] text-white text-[10px] font-bold shrink-0 mt-0.5">
+                <div className="flex space-x-3 p-3.5 bg-[#111111] border border-white/10 rounded-xl">
+                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E50914] text-white text-[10px] font-bold shrink-0 mt-0.5 tabular-nums">
                     1
                   </span>
                   <div className="space-y-1">
                     <p className="font-semibold text-white">Instale o Tailscale nos dois PCs</p>
-                    <p className="text-neutral-400">
+                    <p className="text-neutral-300 leading-relaxed">
                       Acesse <a href="https://tailscale.com" target="_blank" rel="noreferrer" className="text-[#E50914] underline inline-flex items-center gap-0.5">tailscale.com <ExternalLink className="w-2.5 h-2.5" /></a>, baixe o instalador gratuito no PC de Pernambuco e no PC do Piauí, e faça login com a <strong>mesma conta</strong> (Google, Microsoft ou GitHub).
                     </p>
                   </div>
                 </div>
 
-                <div className="flex space-x-3 p-3 bg-neutral-950 border border-neutral-800 rounded-xl">
-                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E50914] text-white text-[10px] font-bold shrink-0 mt-0.5">
+                <div className="flex space-x-3 p-3.5 bg-[#111111] border border-white/10 rounded-xl">
+                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E50914] text-white text-[10px] font-bold shrink-0 mt-0.5 tabular-nums">
                     2
                   </span>
                   <div className="space-y-1">
                     <p className="font-semibold text-white">Copie o IP Tailscale do 2º PC (Piauí)</p>
-                    <p className="text-neutral-400">
-                      No ícone do Tailscale junto ao relógio do Windows no 2º PC, clique com o botão direito e copie o IP atribuído (ele sempre começa com <code className="text-amber-400 bg-neutral-900 px-1 rounded font-mono">100.x.y.z</code>).
+                    <p className="text-neutral-300 leading-relaxed">
+                      No ícone do Tailscale junto ao relógio do Windows no 2º PC, clique com o botão direito e copie o IP atribuído (ele sempre começa com <code className="text-amber-300 bg-[#181818] px-1 rounded font-mono">100.x.y.z</code>).
                     </p>
                   </div>
                 </div>
 
-                <div className="flex space-x-3 p-3 bg-neutral-950 border border-neutral-800 rounded-xl">
-                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E50914] text-white text-[10px] font-bold shrink-0 mt-0.5">
+                <div className="flex space-x-3 p-3.5 bg-[#111111] border border-white/10 rounded-xl">
+                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E50914] text-white text-[10px] font-bold shrink-0 mt-0.5 tabular-nums">
                     3
                   </span>
                   <div className="space-y-1">
                     <p className="font-semibold text-white">Inicie o CineLocal no 2º PC e Cadastre Aqui</p>
-                    <p className="text-neutral-400">
-                      Abra o CineLocal no 2º PC usando o <strong className="text-white">start.bat</strong> (porta padrão :3050 com HTTPS). Em seguida, volte aqui na aba <strong className="text-white">Computadores</strong>, clique em <strong className="text-white">Adicionar 2º PC</strong> e informe o endereço: <code className="text-emerald-400 bg-neutral-900 px-1 rounded font-mono">https://100.82.15.42:3050</code>.
+                    <p className="text-neutral-300 leading-relaxed">
+                      Abra o CineLocal no 2º PC usando o <strong className="text-white">start.bat</strong> (porta padrão :3050 com HTTPS). Em seguida, volte aqui na aba <strong className="text-white">Computadores</strong>, clique em <strong className="text-white">Adicionar 2º PC</strong> e informe o endereço: <code className="text-emerald-300 bg-[#181818] px-1 rounded font-mono">https://100.82.15.42:3050</code>.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex space-x-3 p-3 bg-neutral-950 border border-neutral-800 rounded-xl">
-                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E50914] text-white text-[10px] font-bold shrink-0 mt-0.5">
+                <div className="flex space-x-3 p-3.5 bg-[#111111] border border-white/10 rounded-xl">
+                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E50914] text-white text-[10px] font-bold shrink-0 mt-0.5 tabular-nums">
                     4
                   </span>
                   <div className="space-y-1">
                     <p className="font-semibold text-white">Cadastre as Pastas Remotas Normal</p>
-                    <p className="text-neutral-400">
+                    <p className="text-neutral-300 leading-relaxed">
                       Ao clicar em <strong className="text-white">Adicionar Mídia</strong>, basta trocar o seletor de origem para o <strong className="text-white">PC Piauí</strong>. Você poderá navegar pelas pastas do disco rígido dele e adicionar os filmes e séries normalmente!
                     </p>
                   </div>
@@ -535,19 +548,22 @@ export const StorageNodesModal: React.FC<StorageNodesModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-neutral-800 bg-neutral-950 flex items-center justify-between text-xs text-neutral-400">
+        <div className="px-5 py-3.5 border-t border-white/10 bg-[#141414] flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-300">
           <span className="flex items-center space-x-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
+            <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" />
             <span>Streaming P2P direto ativado (sem sobrecarregar o upload do PC 1)</span>
           </span>
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-white rounded-lg transition-colors font-medium"
+            className="min-h-[38px] px-4 py-1.5 bg-[#202020] hover:bg-neutral-700 border border-white/10 text-white rounded-lg transition-colors font-medium ml-auto cursor-pointer"
           >
             Concluir
           </button>
         </div>
-      </div>
-    </div>
+          </ModalMotionPanel>
+        </ModalMotionBackdrop>
+      )}
+    </AnimatePresence>
   );
 };

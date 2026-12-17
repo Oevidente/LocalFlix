@@ -30,6 +30,7 @@ import {
 import { TorrentStatus, TorrentFileItem, MediaItem, Episode } from '../types';
 import { formatTime, formatBytes } from '../utils';
 import { TorrentHealthBadge } from './TorrentHealthBadge';
+import { handleSpecularPointerMove } from './MotionPrimitives';
 import {
   getCastContext,
   getCastErrorMessage,
@@ -952,9 +953,9 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
           <div className="w-16 h-16 rounded-full border-4 border-red-600/30 border-t-red-600 animate-spin flex items-center justify-center">
             <Radio className="w-6 h-6 text-red-500 animate-pulse" />
           </div>
-          <div className="text-center bg-black/70 px-4 py-2 rounded-xl backdrop-blur-md border border-zinc-800">
+          <div className="text-center cine-glass-player px-4 py-2 rounded-xl border">
             <p className="text-sm font-semibold text-white">Carregando buffer do Torrent...</p>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-300 mt-0.5 tabular-nums">
               {status.peers} peers • {formatBytes(status.downloadSpeed)}/s
             </p>
           </div>
@@ -963,7 +964,7 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
 
       {/* Auto-Play Next Episode Floating Card (Netflix style) */}
       {nextCountdown !== null && nextParsedEp && (
-        <div className="absolute right-6 bottom-24 z-30 bg-zinc-950/95 border border-zinc-700/80 rounded-2xl p-4 shadow-2xl backdrop-blur-md max-w-sm animate-in slide-in-from-bottom-5 duration-200">
+        <div className="absolute right-4 sm:right-6 bottom-24 z-30 cine-glass-modal border rounded-2xl p-4 max-w-sm">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
@@ -1011,7 +1012,7 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
           <div className="flex items-center gap-4">
             <button
               onClick={handleClose}
-              className="p-2.5 rounded-full bg-zinc-900/80 hover:bg-zinc-800 text-white border border-zinc-700/50 shadow-lg transition cursor-pointer"
+              className="p-2.5 rounded-full cine-glass-player hover:bg-white/15 text-white border transition cursor-pointer"
               title="Voltar (Esc)"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -1056,7 +1057,7 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
           {/* Right Top Actions */}
           <div className="flex items-center gap-2.5">
             {/* Real-time HUD badge */}
-            <div className="flex items-center gap-3 bg-zinc-900/90 border border-zinc-700/60 px-3.5 py-1.5 rounded-xl text-xs text-zinc-300 shadow-xl backdrop-blur-md">
+            <div className="flex items-center gap-3 cine-glass-player border px-3.5 py-1.5 rounded-xl text-xs text-zinc-200 tabular-nums">
               <div className="flex items-center gap-1.5" title="Peers conectados">
                 <Users className="w-3.5 h-3.5 text-sky-400" />
                 <span className="font-medium">{status.peers}</span>
@@ -1137,13 +1138,16 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
           </div>
 
           {/* Buttons Row */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <div
+            onPointerMove={handleSpecularPointerMove}
+            className="cine-glass-player cine-glass-specular border rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 min-w-0"
+          >
+            <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
               {/* Previous Episode */}
               {prevParsedEp && (
                 <button
                   onClick={handlePlayPrevEpisode}
-                  className="p-2 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition cursor-pointer"
+                  className="p-1.5 sm:p-2 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition cursor-pointer shrink-0"
                   title={`Episódio Anterior (P): ${prevParsedEp.cleanTitle}`}
                 >
                   <SkipBack className="w-5 h-5" />
@@ -1153,7 +1157,7 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
               {/* Play/Pause */}
               <button
                 onClick={togglePlay}
-                className="p-3 bg-white text-black hover:bg-zinc-200 rounded-full shadow-lg transition cursor-pointer"
+                className="p-2.5 sm:p-3 bg-white text-black hover:bg-zinc-200 rounded-full shadow-lg transition cursor-pointer shrink-0"
                 title="Reproduzir/Pausar (Espaço)"
               >
                 {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
@@ -1162,7 +1166,7 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
               {/* Seek -10s */}
               <button
                 onClick={() => seekBy(-10)}
-                className="p-2 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition cursor-pointer"
+                className="p-1.5 sm:p-2 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition cursor-pointer shrink-0"
                 title="Voltar 10s (Seta Esquerda)"
               >
                 <RotateCcw className="w-5 h-5" />
@@ -1171,7 +1175,7 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
               {/* Seek +10s */}
               <button
                 onClick={() => seekBy(10)}
-                className="p-2 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition cursor-pointer"
+                className="p-1.5 sm:p-2 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition cursor-pointer shrink-0"
                 title="Avançar 10s (Seta Direita)"
               >
                 <RotateCw className="w-5 h-5" />
@@ -1181,7 +1185,7 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
               {nextParsedEp && (
                 <button
                   onClick={handlePlayNextEpisode}
-                  className="p-2 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition flex items-center gap-1 text-xs cursor-pointer"
+                  className="p-1.5 sm:p-2 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition flex items-center gap-1 text-xs cursor-pointer shrink-0"
                   title={`Próximo Episódio (N): ${nextParsedEp.cleanTitle}`}
                 >
                   <SkipForward className="w-5 h-5" />
@@ -1189,10 +1193,10 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
               )}
 
               {/* Volume Slider */}
-              <div className="flex items-center gap-2 group/vol ml-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 group/vol sm:ml-2 shrink-0">
                 <button
                   onClick={toggleMute}
-                  className="p-2 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition cursor-pointer"
+                  className="p-1.5 sm:p-2 text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition cursor-pointer"
                   title="Silenciar (M)"
                 >
                   {isMuted || volume === 0 ? <VolumeX className="w-5 h-5 text-red-400" /> : <Volume2 className="w-5 h-5" />}
@@ -1212,13 +1216,13 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
                       videoRef.current.muted = nextV === 0;
                     }
                   }}
-                  className="w-16 h-1 bg-zinc-700 rounded-full appearance-none accent-white cursor-pointer group-hover/vol:w-24 transition-all"
+                  className="hidden sm:block w-16 h-1 bg-zinc-700 rounded-full appearance-none accent-white cursor-pointer group-hover/vol:w-24 transition-all"
                 />
               </div>
             </div>
 
             {/* Right Controls */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               {/* Subtitles Button & Popover */}
               <div className="relative">
                 <button
@@ -1234,7 +1238,7 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
                 </button>
 
                 {showSubModal && (
-                  <div className="absolute right-0 bottom-12 w-72 bg-zinc-950/95 border border-zinc-800 rounded-2xl p-4 shadow-2xl backdrop-blur-md space-y-4 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute right-0 bottom-12 w-[min(18rem,calc(100vw-2rem))] cine-glass-modal border rounded-2xl p-4 space-y-4">
                     <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
                       <h4 className="text-xs font-bold text-white uppercase tracking-wider">Legendas</h4>
                       <button
@@ -1348,7 +1352,7 @@ export const TorrentPlayer: React.FC<TorrentPlayerProps> = ({
 
       {/* Episodes Drawer for Torrent Series */}
       {showEpisodesDrawer && parsedEpisodes.length > 1 && (
-        <div className="absolute right-6 top-20 w-88 max-w-[90vw] bg-zinc-950/95 border border-zinc-700/90 rounded-2xl p-4 shadow-2xl backdrop-blur-md z-40 space-y-3 animate-in slide-in-from-right-5 duration-150">
+        <div className="absolute right-4 sm:right-6 top-20 w-88 max-w-[90vw] cine-glass-modal border rounded-2xl p-4 z-40 space-y-3">
           <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
             <div className="flex items-center gap-2">
               <Tv className="w-4 h-4 text-amber-400" />

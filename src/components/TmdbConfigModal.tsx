@@ -15,6 +15,7 @@ import {
   Check,
 } from 'lucide-react';
 import { SystemStatus } from '../types';
+import { ModalMotionBackdrop, ModalMotionPanel } from './MotionPrimitives';
 
 interface TmdbConfigModalProps {
   onClose: () => void;
@@ -169,42 +170,44 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
   const isConfigured = Boolean(currentStatus?.tmdbConfigured);
 
   return (
-    <div
+    <ModalMotionBackdrop
       id="tmdb-config-modal-backdrop"
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
       onClick={onClose}
     >
-      <div
+      <ModalMotionPanel
         id="tmdb-config-modal"
-        className="relative w-full max-w-xl bg-[#181818] rounded-xl overflow-hidden shadow-2xl border border-pink-500/20 text-neutral-200"
+        className="relative w-full max-w-xl cine-glass-modal rounded-2xl overflow-hidden border text-neutral-200 my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-neutral-800 flex items-center justify-between bg-gradient-to-r from-neutral-900 via-neutral-900 to-pink-950/30">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-lg bg-pink-500/10 border border-pink-500/30 flex items-center justify-center text-pink-400 shrink-0">
+        <div className="p-5 sm:p-6 border-b border-white/10 flex items-start justify-between gap-3 bg-gradient-to-r from-[#181818] via-[#181818] to-pink-950/25">
+          <div className="flex items-start space-x-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-pink-400 shrink-0 mt-0.5">
               <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl font-bold text-white flex flex-wrap items-center gap-2">
                 <span>Configuração do TMDb</span>
-                <span className={`text-[11px] font-mono px-2 py-0.5 rounded-full ${
+                <span className={`text-[11px] font-mono px-2.5 py-0.5 rounded-md ${
                   isConfigured
-                    ? 'bg-emerald-950/80 border border-emerald-700/80 text-emerald-400 font-bold'
-                    : 'bg-amber-950/80 border border-amber-700/80 text-amber-300 font-bold'
+                    ? 'bg-emerald-950/80 border border-emerald-700/80 text-emerald-300 font-bold'
+                    : 'bg-amber-950/80 border border-amber-700/80 text-amber-200 font-bold'
                 }`}>
                   {isConfigured ? 'Conectado' : 'Não Configurado'}
                 </span>
               </h2>
-              <p className="text-xs text-neutral-400">
+              <p className="text-xs text-neutral-300 mt-0.5">
                 The Movie Database — Capas oficiais, banners, sinopses e elenco
               </p>
             </div>
           </div>
           <button
+            type="button"
             id="close-tmdb-modal-btn"
             onClick={onClose}
-            className="p-1.5 rounded-full bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition-colors"
+            aria-label="Fechar"
+            className="min-w-[40px] min-h-[40px] rounded-full bg-white/[0.06] hover:bg-neutral-700 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -215,8 +218,8 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
           {/* Status Box */}
           <div className={`p-4 rounded-xl border flex items-start gap-3 ${
             isConfigured
-              ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-300'
-              : 'bg-amber-950/20 border-amber-800/40 text-amber-300'
+              ? 'bg-emerald-950/20 border-emerald-800/50 text-emerald-200'
+              : 'bg-amber-950/20 border-amber-800/50 text-amber-200'
           }`}>
             {isConfigured ? (
               <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
@@ -229,7 +232,7 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
                   ? 'A API do TMDb está ativa e pronta para uso!'
                   : 'A chave do TMDb ainda não está configurada'}
               </div>
-              <p className="text-neutral-300 leading-relaxed">
+              <p className="text-neutral-200 leading-relaxed">
                 {isConfigured
                   ? 'Ao adicionar pastas de filmes ou séries, o CineLocal baixa automaticamente posters verticais em HD, banners de fundo e sinopses completas em português.'
                   : 'Para que o CineLocal baixe capas automáticas e sinopses em alta definição dos seus filmes e séries, insira sua chave gratuita de desenvolvedor do TMDb abaixo.'}
@@ -241,11 +244,11 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
           <form onSubmit={handleSave} className="space-y-4">
             {/* API Key v3 */}
             <div>
-              <label className="block text-xs font-semibold text-neutral-200 mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-100 mb-1.5">
                 Chave da API do TMDb (API Key v3):
               </label>
               <div className="relative">
-                <Key className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+                <Key className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
                 <input
                   id="tmdb-api-key-input"
                   type="text"
@@ -256,10 +259,10 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
                       ? '•••••••••••••••••••••••••••••••• (Chave ativa salva no sistema)'
                       : 'Ex: bf478b3fda0d0a81bbe94ca9cb292b33'
                   }
-                  className="w-full bg-black/60 border border-neutral-700 focus:border-pink-500 rounded-lg pl-9 pr-4 py-2 text-xs text-white placeholder-neutral-500 font-mono outline-none transition-colors"
+                  className="w-full min-h-[42px] bg-[#111111] border border-white/15 focus:border-pink-500 rounded-lg pl-9 pr-4 py-2 text-base sm:text-xs text-white placeholder-neutral-500 font-mono outline-none transition-colors"
                 />
               </div>
-              <p className="text-[11px] text-neutral-500 mt-1">
+              <p className="text-[11px] text-neutral-400 mt-1.5">
                 {isConfigured
                   ? 'Deixe em branco para manter a chave atual ou digite uma nova para substituir.'
                   : 'Chave de 32 caracteres gerada gratuitamente na sua conta do themoviedb.org.'}
@@ -268,16 +271,16 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
 
             {/* Language Selection */}
             <div>
-              <label className="block text-xs font-semibold text-neutral-200 mb-1.5">
+              <label className="block text-xs font-semibold text-neutral-100 mb-1.5">
                 Idioma dos metadados e sinopses:
               </label>
               <div className="relative">
-                <Globe className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+                <Globe className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
                 <select
                   id="tmdb-language-select"
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="w-full bg-black/60 border border-neutral-700 focus:border-pink-500 rounded-lg pl-9 pr-4 py-2 text-xs text-white outline-none cursor-pointer"
+                  className="w-full min-h-[42px] bg-[#111111] border border-white/15 focus:border-pink-500 rounded-lg pl-9 pr-4 py-2 text-xs text-white outline-none cursor-pointer"
                 >
                   <option value="pt-BR">Português (Brasil) — pt-BR</option>
                   <option value="pt-PT">Português (Portugal) — pt-PT</option>
@@ -295,10 +298,10 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
             {statusMessage && (
               <div className={`p-3 rounded-lg text-xs font-semibold flex items-center space-x-2 ${
                 statusMessage.error
-                  ? 'bg-amber-950/40 border border-amber-800 text-amber-300'
-                  : 'bg-emerald-950/40 border border-emerald-800 text-emerald-300'
+                  ? 'bg-amber-950/40 border border-amber-800 text-amber-200'
+                  : 'bg-emerald-950/40 border border-emerald-800 text-emerald-200'
               }`}>
-                {!statusMessage.error ? <Check className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+                {!statusMessage.error ? <Check className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
                 <span>{statusMessage.text}</span>
               </div>
             )}
@@ -307,10 +310,10 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
             {testResult && (
               <div className={`p-3 rounded-lg text-xs font-semibold flex items-center space-x-2 ${
                 testResult.success
-                  ? 'bg-emerald-950/40 border border-emerald-800 text-emerald-300'
-                  : 'bg-amber-950/40 border border-amber-800 text-amber-300'
+                  ? 'bg-emerald-950/40 border border-emerald-800 text-emerald-200'
+                  : 'bg-amber-950/40 border border-amber-800 text-amber-200'
               }`}>
-                {testResult.success ? <CheckCircle className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+                {testResult.success ? <CheckCircle className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
                 <span>{testResult.message}</span>
               </div>
             )}
@@ -320,7 +323,7 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-5 py-2 rounded-lg bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 disabled:opacity-50 text-white text-xs font-semibold shadow-lg shadow-pink-600/20 transition-all flex items-center space-x-2"
+                className="cine-btn-primary min-h-[42px] px-5 py-2 rounded-lg bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 disabled:opacity-50 text-white text-xs font-semibold shadow-lg shadow-pink-600/20 transition-all flex items-center space-x-2 cursor-pointer"
               >
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 <span>{isSaving ? 'Salvando...' : 'Salvar Configuração'}</span>
@@ -330,7 +333,7 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
                 type="button"
                 onClick={handleTestConnection}
                 disabled={isTesting}
-                className="px-4 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 disabled:opacity-50 text-neutral-200 text-xs font-medium border border-white/5 transition-all flex items-center space-x-2"
+                className="min-h-[42px] px-4 py-2 rounded-lg bg-[#202020] hover:bg-neutral-700 disabled:opacity-50 text-neutral-100 text-xs font-medium border border-white/10 transition-all flex items-center space-x-2 cursor-pointer"
               >
                 {isTesting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4 text-emerald-400" />}
                 <span>{isTesting ? 'Testando conexão...' : 'Testar Conexão'}</span>
@@ -341,7 +344,7 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
                   type="button"
                   onClick={handleRefreshAllMetadata}
                   disabled={isRefreshingAll}
-                  className="px-4 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 disabled:opacity-50 text-neutral-200 text-xs font-medium border border-white/5 transition-all flex items-center space-x-2"
+                  className="min-h-[42px] px-4 py-2 rounded-lg bg-[#202020] hover:bg-neutral-700 disabled:opacity-50 text-neutral-100 text-xs font-medium border border-white/10 transition-all flex items-center space-x-2 cursor-pointer"
                   title="Baixar capas para todos os filmes e séries já escaneados"
                 >
                   <RefreshCw className={`w-4 h-4 text-pink-400 ${isRefreshingAll ? 'animate-spin' : ''}`} />
@@ -356,8 +359,8 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
           </form>
 
           {/* Quick Guide */}
-          <div className="p-4 rounded-xl bg-neutral-900/90 border border-neutral-800 space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold text-white">
+          <div className="p-4 rounded-xl bg-[#111111] border border-white/10 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white">
               <span className="flex items-center space-x-1.5">
                 <Film className="w-4 h-4 text-pink-400" />
                 <span>Como obter sua chave gratuita do TMDb (Passo a Passo)</span>
@@ -366,7 +369,7 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
                 href="https://www.themoviedb.org/signup"
                 target="_blank"
                 rel="noreferrer"
-                className="text-pink-400 hover:underline flex items-center gap-1 text-[11px]"
+                className="text-pink-300 hover:underline flex items-center gap-1 text-[11px]"
               >
                 <span>themoviedb.org</span>
                 <ExternalLink className="w-3 h-3" />
@@ -387,12 +390,12 @@ export const TmdbConfigModal: React.FC<TmdbConfigModalProps> = ({
                 Aceite os termos e preencha os dados básicos (ex: Nome do App: <em>CineLocal</em>).
               </li>
               <li>
-                Copie a <strong className="text-pink-400">Chave da API (v3 auth)</strong> e cole no campo acima!
+                Copie a <strong className="text-pink-300">Chave da API (v3 auth)</strong> e cole no campo acima!
               </li>
             </ol>
           </div>
         </div>
-      </div>
-    </div>
+      </ModalMotionPanel>
+    </ModalMotionBackdrop>
   );
 };

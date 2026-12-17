@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { HeroBanner } from './components/HeroBanner';
 import { MediaRow } from './components/MediaRow';
@@ -16,6 +17,7 @@ import { MobileAccessBanner } from './components/MobileAccessBanner';
 import { StorageNodesModal } from './components/StorageNodesModal';
 import { LibraryData, MediaItem, Episode, OnlineSubtitleOption, TorrentStatus, IptvChannel } from './types';
 import { FolderPlus, Film, Tv, Play, HardDrive, RefreshCw, Radio } from 'lucide-react';
+import { CardOriginRect, GlobalFluidSpotlight } from './components/MotionPrimitives';
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
@@ -35,7 +37,13 @@ export default function App() {
 
   // Modals & Player State
   const [activeMediaDetail, setActiveMediaDetail] = useState<MediaItem | null>(null);
+  const [activeDetailOriginRect, setActiveDetailOriginRect] = useState<CardOriginRect | null>(null);
   const [playingState, setPlayingState] = useState<{ media: MediaItem; episode: Episode } | null>(null);
+
+  const handleOpenMediaDetail = useCallback((media: MediaItem, originRect?: CardOriginRect) => {
+    setActiveDetailOriginRect(originRect || null);
+    setActiveMediaDetail(media);
+  }, []);
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
   const [initialAddFolder, setInitialAddFolder] = useState<string>('');
   const [showSystemModal, setShowSystemModal] = useState<boolean>(false);
@@ -822,15 +830,49 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#141414] flex flex-col items-center justify-center space-y-4 text-white">
-        <div className="w-12 h-12 rounded-full border-4 border-[#E50914] border-t-transparent animate-spin" />
-        <p className="text-sm font-semibold tracking-wider text-neutral-400">CARREGANDO CINELOCAL...</p>
+      <div className="min-h-screen bg-[#141414] text-white">
+        <div className="pt-16 sm:pt-20 pb-3 px-4 sm:px-6 lg:px-8">
+          <div className="cine-skeleton mx-auto w-full min-h-[370px] sm:min-h-[420px] sm:h-[44vw] lg:h-[42vw] max-h-[76vh] rounded-2xl border border-white/10 p-6 sm:p-10 flex flex-col justify-end gap-3">
+            <div className="h-9 sm:h-12 w-64 sm:w-96 rounded-lg bg-white/[0.06]" />
+            <div className="flex gap-2">
+              <div className="h-5 w-16 rounded bg-white/[0.06]" />
+              <div className="h-5 w-20 rounded bg-white/[0.06]" />
+              <div className="h-5 w-14 rounded bg-white/[0.06]" />
+            </div>
+            <div className="h-4 w-full max-w-xl rounded bg-white/[0.05]" />
+            <div className="flex gap-3 pt-1">
+              <div className="h-11 w-36 rounded-lg bg-white/[0.08]" />
+              <div className="h-11 w-40 rounded-lg bg-white/[0.05]" />
+            </div>
+          </div>
+        </div>
+        <div className="px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
+          {[0, 1].map((row) => (
+            <div key={row} className="space-y-3">
+              <div className="cine-skeleton h-6 w-48 rounded-md" />
+              <div className="flex gap-3 overflow-hidden">
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="cine-skeleton shrink-0 w-[44vw] sm:w-[calc((100vw_-_4rem)/3)] md:w-[calc((100vw_-_4.5rem)/4)] lg:w-[calc((100vw_-_6rem)/5)] aspect-video rounded-lg border border-white/10"
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="sr-only">CARREGANDO CINELOCAL...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#141414] text-neutral-200 selection:bg-[#E50914] selection:text-white pb-28 sm:pb-20">
+    <MotionConfig reducedMotion="user">
+    <div className="relative min-h-screen bg-[#141414] text-neutral-200 selection:bg-[#E50914] selection:text-white pb-24 md:pb-20">
+      {/* Subtle Global Film Grain & Desktop Spring Spotlight (below UI/text/players) */}
+      <div aria-hidden="true" className="cine-film-grain pointer-events-none fixed inset-0 z-[4] opacity-[0.025]" />
+      <GlobalFluidSpotlight />
+
       {/* Fixed Navbar */}
       <Navbar
         activeTab={activeTab}
@@ -846,16 +888,18 @@ export default function App() {
 
       {/* Main Content Area */}
       {activeTab === 'channels' ? (
-        <ChannelsPage
-          onPlayChannel={(channel, allChannels) => setIptvPlaying({ channel, allChannels })}
-          favorites={iptvFavorites}
-          favoriteChannels={iptvFavoriteChannels}
-          onToggleFavorite={handleToggleIptvFavorite}
-        />
+        <div key="section-channels" className="cine-section-enter relative z-10">
+          <ChannelsPage
+            onPlayChannel={(channel, allChannels) => setIptvPlaying({ channel, allChannels })}
+            favorites={iptvFavorites}
+            favoriteChannels={iptvFavoriteChannels}
+            onToggleFavorite={handleToggleIptvFavorite}
+          />
+        </div>
       ) : library && library.items.length === 0 ? (
-        /* Empty State Screen */
-        <div className="pt-32 pb-20 px-4 max-w-4xl mx-auto text-center flex flex-col items-center">
-          <div className="w-20 h-20 rounded-2xl bg-[#E50914]/20 border border-[#E50914]/40 flex items-center justify-center text-[#E50914] mb-6 shadow-2xl shadow-red-950/50">
+        /* Empty State Screen with subtle CSS generative backdrop */
+        <div className="cine-section-enter cine-empty-pattern relative z-10 pt-28 sm:pt-32 pb-16 px-4 sm:px-6 max-w-4xl mx-auto text-center flex flex-col items-center rounded-3xl">
+          <div className="w-20 h-20 rounded-2xl bg-[#E50914]/15 border border-[#E50914]/40 flex items-center justify-center text-[#E50914] mb-6 shadow-2xl shadow-red-950/40">
             <Film className="w-10 h-10" />
           </div>
 
@@ -863,54 +907,54 @@ export default function App() {
             Sua Biblioteca de Mídia Offline
           </h1>
 
-          <p className="text-neutral-400 text-sm sm:text-base max-w-xl mb-8 leading-relaxed">
+          <p className="text-neutral-300 text-sm sm:text-base max-w-xl mb-8 leading-relaxed">
             Organize e assista aos seus filmes e séries armazenados no seu computador ou pendrive.
             Zero nuvem, sem login, com suporte a MP4 nativo, MKV via FFmpeg e player de Torrents P2P.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 w-full max-w-lg">
             <button
               id="empty-add-folder-btn"
               onClick={handleOpenAddModal}
-              className="w-full flex items-center justify-center space-x-2 px-6 py-3.5 rounded-lg bg-[#E50914] hover:bg-red-700 text-white font-bold transition-all shadow-xl active:scale-95 text-sm disabled:opacity-75"
+              className="cine-btn-primary flex-1 min-h-[48px] flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#E50914] hover:bg-[#c90812] text-white font-bold transition-colors shadow-xl active:scale-95 text-sm disabled:opacity-75 cursor-pointer"
             >
-              <FolderPlus className="w-5 h-5" />
+              <FolderPlus className="w-5 h-5 shrink-0" />
               <span>Adicionar Pasta do PC</span>
             </button>
 
             <button
               id="empty-torrent-btn"
               onClick={() => setShowTorrentModal(true)}
-              className="w-full flex items-center justify-center space-x-2 px-6 py-3.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-amber-400 font-bold transition-all shadow-xl active:scale-95 text-sm cursor-pointer"
+              className="flex-1 min-h-[48px] flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#181818] hover:bg-[#222222] border border-white/15 text-amber-300 font-bold transition-colors shadow-xl active:scale-95 text-sm cursor-pointer"
             >
               <span>🧲 Abrir Link Magnet / Torrent</span>
             </button>
           </div>
 
           {/* Quick Channels button on empty library */}
-          <div className="mt-8">
+          <div className="mt-7">
             <button
               onClick={() => setActiveTab('channels')}
-              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-red-600/20 border border-red-500/40 hover:bg-red-600/30 text-red-400 hover:text-white text-xs font-bold transition-all"
+              className="inline-flex items-center gap-2 px-5 min-h-[44px] py-2.5 rounded-lg bg-red-600/20 border border-red-500/40 hover:bg-red-600/30 text-red-300 hover:text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
             >
-              <Radio className="w-4 h-4 text-red-500 animate-pulse" />
+              <Radio className="w-4 h-4 text-red-500 cine-live-pulse shrink-0" />
               <span>Ou assista canais de TV Ao Vivo via IPTV &rarr;</span>
             </button>
           </div>
 
-          <div className="mt-12 p-4 rounded-xl bg-neutral-900/60 border border-neutral-800 max-w-lg text-left text-xs text-neutral-400 space-y-2">
-            <div className="flex items-center space-x-2 text-white font-semibold">
-              <HardDrive className="w-4 h-4 text-emerald-400" />
+          <div className="mt-10 p-4 sm:p-5 rounded-xl bg-[#181818] border border-white/10 max-w-lg text-left text-xs sm:text-sm text-neutral-300 space-y-2">
+            <div className="flex items-center gap-2 text-white font-semibold">
+              <HardDrive className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>Totalmente Portátil:</span>
             </div>
-            <p>
+            <p className="leading-relaxed">
               Todos os dados e progresso ficam guardados no arquivo <strong className="text-white">data/library.json</strong>.
               Você pode copiar essa pasta inteira para um pendrive e abrir dando duplo clique em <strong className="text-white">start.bat</strong>.
             </p>
           </div>
 
           {/* Mobile Access Instruction Banner on Empty State */}
-          <div className="mt-8 w-full max-w-2xl text-left">
+          <div className="mt-6 w-full max-w-2xl text-left">
             <MobileAccessBanner />
           </div>
         </div>
@@ -922,12 +966,15 @@ export default function App() {
             <HeroBanner
               items={heroMediaList}
               onPlayEpisode={handlePlayEpisode}
-              onOpenDetails={setActiveMediaDetail}
+              onOpenDetails={handleOpenMediaDetail}
             />
           )}
 
           {/* Rows Container */}
-          <main className={`relative z-20 ${activeTab === 'all' && heroMediaList.length > 0 && !searchQuery ? 'mt-0' : 'pt-28 sm:pt-32 lg:pt-36'}`}>
+          <main
+            key={`section-${activeTab}`}
+            className={`cine-section-enter relative z-20 ${activeTab === 'all' && heroMediaList.length > 0 && !searchQuery ? 'mt-2 sm:mt-3' : 'pt-24 sm:pt-28 lg:pt-32'}`}
+          >
             {/* 1. Continuar Assistindo Row (Backdrop card variant with progress bar) */}
             {continueWatchingItems.length > 0 && activeTab !== 'series' && activeTab !== 'movie' && (
               <MediaRow
@@ -935,8 +982,9 @@ export default function App() {
                 title="Continuar Assistindo"
                 items={continueWatchingItems}
                 onPlay={handlePlayEpisode}
-                onOpenDetails={setActiveMediaDetail}
+                onOpenDetails={handleOpenMediaDetail}
                 variant="backdrop"
+                rowIndex={0}
               />
             )}
 
@@ -947,9 +995,10 @@ export default function App() {
                 title={activeTab === 'series' ? 'Séries' : 'Séries de TV'}
                 items={seriesItems}
                 onPlay={handlePlayEpisode}
-                onOpenDetails={setActiveMediaDetail}
+                onOpenDetails={handleOpenMediaDetail}
                 variant={activeTab === 'series' ? 'poster' : 'backdrop'}
                 layout={activeTab === 'series' ? 'gallery' : 'carousel'}
+                rowIndex={activeTab === 'series' ? 0 : 1}
               />
             )}
 
@@ -960,9 +1009,10 @@ export default function App() {
                 title="Filmes"
                 items={movieItems}
                 onPlay={handlePlayEpisode}
-                onOpenDetails={setActiveMediaDetail}
+                onOpenDetails={handleOpenMediaDetail}
                 variant={activeTab === 'movie' ? 'poster' : 'backdrop'}
                 layout={activeTab === 'movie' ? 'gallery' : 'carousel'}
+                rowIndex={activeTab === 'movie' ? 0 : 2}
               />
             )}
 
@@ -973,23 +1023,29 @@ export default function App() {
                 title={searchQuery ? `Resultados da busca ("${searchQuery}")` : 'Todos os Títulos'}
                 items={allCards}
                 onPlay={handlePlayEpisode}
-                onOpenDetails={setActiveMediaDetail}
+                onOpenDetails={handleOpenMediaDetail}
                 variant="backdrop"
+                rowIndex={3}
               />
             )}
 
             {filteredItems.length === 0 && (
-              <div className="py-24 text-center">
-                <p className="text-neutral-400 text-base">Nenhum título encontrado com os filtros atuais.</p>
-                <button
-                  onClick={() => {
-                    setActiveTab('all');
-                    setSearchQuery('');
-                  }}
-                  className="mt-4 px-4 py-2 rounded bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold"
-                >
-                  Limpar Filtros
-                </button>
+              <div className="px-4 py-12 sm:py-16">
+                <div className="max-w-md mx-auto rounded-2xl bg-[#181818] border border-white/10 p-8 sm:p-10 text-center flex flex-col items-center">
+                  <div className="w-14 h-14 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-neutral-400 mb-4">
+                    <Film className="w-7 h-7" />
+                  </div>
+                  <p className="text-neutral-200 text-base font-medium">Nenhum título encontrado com os filtros atuais.</p>
+                  <button
+                    onClick={() => {
+                      setActiveTab('all');
+                      setSearchQuery('');
+                    }}
+                    className="cine-btn-primary mt-5 min-h-[42px] px-5 py-2 rounded-lg bg-[#E50914] hover:bg-[#c90812] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-md"
+                  >
+                    Limpar Filtros
+                  </button>
+                </div>
               </div>
             )}
           </main>
@@ -997,26 +1053,33 @@ export default function App() {
       )}
 
       {/* Series / Movie Details Modal */}
-      {activeMediaDetail && (
-        <MediaDetailModal
-          media={activeMediaDetail}
-          onClose={() => setActiveMediaDetail(null)}
-          onPlayEpisode={handlePlayEpisode}
-          onToggleWatched={handleToggleWatched}
-          onRescan={handleRescan}
-          onOpenRelocate={(m) => setRelocateTarget(m)}
-          onDeleteMedia={handleDeleteMedia}
-          onUpdateBanner={handleUpdateBanner}
-          onUpdatePoster={handleUpdatePoster}
-          onUpdateKind={handleUpdateKind}
-          onRefreshMetadata={handleRefreshMetadata}
-          onImportSubtitle={handleImportSubtitle}
-          onRemoveImportedSubtitle={handleRemoveImportedSubtitle}
-          onSearchOnlineSubtitles={handleSearchOnlineSubtitles}
-          onDownloadOnlineSubtitle={handleDownloadOnlineSubtitle}
-          onOpenTmdbModal={() => setShowTmdbConfigModal(true)}
-        />
-      )}
+      <AnimatePresence>
+        {activeMediaDetail && (
+          <MediaDetailModal
+            key={`detail-${activeMediaDetail.id}`}
+            media={activeMediaDetail}
+            originRect={activeDetailOriginRect}
+            onClose={() => {
+              setActiveMediaDetail(null);
+              setActiveDetailOriginRect(null);
+            }}
+            onPlayEpisode={handlePlayEpisode}
+            onToggleWatched={handleToggleWatched}
+            onRescan={handleRescan}
+            onOpenRelocate={(m) => setRelocateTarget(m)}
+            onDeleteMedia={handleDeleteMedia}
+            onUpdateBanner={handleUpdateBanner}
+            onUpdatePoster={handleUpdatePoster}
+            onUpdateKind={handleUpdateKind}
+            onRefreshMetadata={handleRefreshMetadata}
+            onImportSubtitle={handleImportSubtitle}
+            onRemoveImportedSubtitle={handleRemoveImportedSubtitle}
+            onSearchOnlineSubtitles={handleSearchOnlineSubtitles}
+            onDownloadOnlineSubtitle={handleDownloadOnlineSubtitle}
+            onOpenTmdbModal={() => setShowTmdbConfigModal(true)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Video Player Modal */}
       {playingState && (
@@ -1035,17 +1098,20 @@ export default function App() {
       )}
 
       {/* Add Folder Modal */}
-      {showAddModal && (
-        <AddMediaModal
-          initialFolderPath={initialAddFolder}
-          onClose={() => {
-            setShowAddModal(false);
-            setInitialAddFolder('');
-          }}
-          onAddFolder={handleAddFolder}
-          onOpenNodesModal={() => setShowStorageNodesModal(true)}
-        />
-      )}
+      <AnimatePresence>
+        {showAddModal && (
+          <AddMediaModal
+            key="add-media-modal"
+            initialFolderPath={initialAddFolder}
+            onClose={() => {
+              setShowAddModal(false);
+              setInitialAddFolder('');
+            }}
+            onAddFolder={handleAddFolder}
+            onOpenNodesModal={() => setShowStorageNodesModal(true)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Storage Nodes (Nuvem Privada Multi-PC) Modal */}
       <StorageNodesModal
@@ -1055,36 +1121,45 @@ export default function App() {
       />
 
       {/* Relocate Folder Modal */}
-      {relocateTarget && (
-        <RelocateModal
-          media={relocateTarget}
-          onClose={() => setRelocateTarget(null)}
-          onRelocate={handleRelocate}
-        />
-      )}
+      <AnimatePresence>
+        {relocateTarget && (
+          <RelocateModal
+            key={`relocate-${relocateTarget.id}`}
+            media={relocateTarget}
+            onClose={() => setRelocateTarget(null)}
+            onRelocate={handleRelocate}
+          />
+        )}
+      </AnimatePresence>
 
       {/* System & Portability Status Modal */}
-      {showSystemModal && (
-        <SystemModal
-          onClose={() => setShowSystemModal(false)}
-          onRefreshLibrary={async () => {
-            await handleRescanAll();
-            await fetchLibrary();
-          }}
-          onOpenTmdbModal={() => {
-            setShowSystemModal(false);
-            setShowTmdbConfigModal(true);
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {showSystemModal && (
+          <SystemModal
+            key="system-modal"
+            onClose={() => setShowSystemModal(false)}
+            onRefreshLibrary={async () => {
+              await handleRescanAll();
+              await fetchLibrary();
+            }}
+            onOpenTmdbModal={() => {
+              setShowSystemModal(false);
+              setShowTmdbConfigModal(true);
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Dedicated TMDb Configuration Modal */}
-      {showTmdbConfigModal && (
-        <TmdbConfigModal
-          onClose={() => setShowTmdbConfigModal(false)}
-          onRefreshLibrary={fetchLibrary}
-        />
-      )}
+      <AnimatePresence>
+        {showTmdbConfigModal && (
+          <TmdbConfigModal
+            key="tmdb-config-modal"
+            onClose={() => setShowTmdbConfigModal(false)}
+            onRefreshLibrary={fetchLibrary}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Torrent & Magnet Modal */}
       <TorrentModal
@@ -1129,5 +1204,6 @@ export default function App() {
         />
       )}
     </div>
+    </MotionConfig>
   );
 }

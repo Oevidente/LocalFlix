@@ -53,7 +53,7 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
 
   if (loading) {
     return (
-      <div className={`p-2.5 rounded-xl bg-[#181818] border border-neutral-800 text-neutral-400 text-xs animate-pulse ${className}`}>
+      <div className={`p-3 rounded-xl bg-[#181818] border border-white/10 text-neutral-300 text-xs animate-pulse ${className}`}>
         Carregando endereço de rede local...
       </div>
     );
@@ -62,13 +62,13 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
   return (
     <div
       id="mobile-access-banner"
-      className={`rounded-xl bg-[#181818] border border-neutral-800 p-3 sm:p-3.5 shadow-xl relative overflow-hidden text-neutral-200 transition-all ${className}`}
+      className={`rounded-xl bg-[#181818] border border-white/10 p-3.5 shadow-xl relative overflow-hidden text-neutral-200 transition-all ${className}`}
     >
       {/* Sleek Compact Main Row */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Left: Icon, Label, and IP Monospace Box */}
         <div className="flex items-center space-x-2.5 min-w-0 flex-1">
-          <div className="w-8 h-8 rounded-lg bg-emerald-950/80 border border-emerald-800/80 flex items-center justify-center text-emerald-400 shrink-0 shadow-sm">
+          <div className="w-9 h-9 rounded-lg bg-emerald-950/80 border border-emerald-700/70 flex items-center justify-center text-emerald-400 shrink-0 shadow-sm">
             <Smartphone className="w-4 h-4" />
           </div>
 
@@ -78,8 +78,8 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
             </span>
 
             {/* Address Box */}
-            <div className="bg-black/80 border border-neutral-700/90 rounded-lg px-2.5 py-1 flex items-center gap-2 max-w-full">
-              <span className="font-mono text-xs sm:text-sm text-emerald-400 font-bold truncate select-all">
+            <div className="bg-[#111111] border border-white/15 rounded-lg px-2.5 py-1.5 flex items-center gap-2 max-w-full">
+              <span className="font-mono text-xs sm:text-sm text-emerald-400 font-bold truncate select-all tabular-nums">
                 {activeUrl}
               </span>
 
@@ -88,7 +88,7 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
                 <select
                   value={selectedIpIndex}
                   onChange={(e) => setSelectedIpIndex(Number(e.target.value))}
-                  className="bg-neutral-800 text-neutral-300 text-[10px] rounded border border-neutral-700 px-1.5 py-0.5 outline-none cursor-pointer shrink-0"
+                  className="bg-[#202020] text-neutral-200 text-[11px] rounded border border-white/15 px-1.5 py-0.5 outline-none cursor-pointer shrink-0"
                   title="Múltiplas placas de rede detectadas"
                 >
                   {networkInfo.addresses.map((ip, idx) => (
@@ -100,19 +100,19 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
               )}
             </div>
 
-            <span className="hidden xl:inline-flex items-center gap-1 text-[11px] text-emerald-400/90 bg-emerald-950/40 border border-emerald-800/40 px-2 py-0.5 rounded-full font-mono">
+            <span className="hidden xl:inline-flex items-center gap-1 text-[11px] text-emerald-300 bg-emerald-950/50 border border-emerald-700/40 px-2 py-0.5 rounded-md font-mono">
               <Wifi className="w-3 h-3 animate-pulse" /> Same Wi-Fi
             </span>
           </div>
         </div>
 
         {/* Right: Quick Action Buttons */}
-        <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
           {/* Copy Button */}
           <button
             type="button"
             onClick={handleCopy}
-            className="flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shadow active:scale-95 cursor-pointer"
+            className="min-h-[38px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shadow active:scale-95 cursor-pointer"
             title="Copiar link para a área de transferência"
           >
             {copied ? (
@@ -132,7 +132,7 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-300 hover:text-white text-xs font-semibold transition cursor-pointer"
+            className="min-h-[38px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#202020] hover:bg-neutral-700 border border-white/15 text-neutral-100 hover:text-white text-xs font-semibold transition cursor-pointer"
             title="Ver instruções passo a passo"
           >
             <span>Instruções</span>
@@ -143,7 +143,8 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
             <button
               type="button"
               onClick={onCloseBanner}
-              className="text-neutral-500 hover:text-neutral-300 p-1 text-xs"
+              aria-label="Ocultar aviso"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 text-xs cursor-pointer"
               title="Ocultar aviso"
             >
               ✕
@@ -154,16 +155,16 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
 
       {/* Expanded Instructions Accordion */}
       {isExpanded && (
-        <div className="mt-3 pt-3 border-t border-neutral-800/80 space-y-3 text-xs animate-in fade-in duration-150">
+        <div className="mt-3 pt-3 border-t border-white/10 space-y-3 text-xs animate-in fade-in duration-150">
           {/* Mode Switcher Tabs */}
-          <div className="flex items-center space-x-2 border-b border-neutral-800 pb-2">
+          <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-2.5">
             <button
               type="button"
               onClick={() => setAccessMode('local')}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-xs ${
+              className={`min-h-[38px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-xs ${
                 accessMode === 'local'
                   ? 'bg-emerald-600 text-white shadow'
-                  : 'bg-neutral-800 text-neutral-400 hover:text-neutral-200'
+                  : 'bg-[#202020] text-neutral-300 hover:text-white'
               }`}
             >
               <Wifi className="w-3.5 h-3.5" />
@@ -173,15 +174,15 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
             <button
               type="button"
               onClick={() => setAccessMode('remote')}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-xs ${
+              className={`min-h-[38px] flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-xs ${
                 accessMode === 'remote'
                   ? 'bg-sky-600 text-white shadow'
-                  : 'bg-neutral-800 text-neutral-400 hover:text-neutral-200'
+                  : 'bg-[#202020] text-neutral-300 hover:text-white'
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
               <span>Fora de Casa (4G / 5G / Viagem)</span>
-              <span className="px-1.5 py-0.2 rounded bg-amber-500/30 text-amber-300 text-[9px] uppercase font-bold">
+              <span className="px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-200 text-[10px] uppercase font-bold">
                 Novo
               </span>
             </button>
@@ -190,38 +191,38 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
           {accessMode === 'local' ? (
             <>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                <div className="p-2.5 rounded-lg bg-neutral-900/90 border border-neutral-800 space-y-0.5">
+                <div className="p-3 rounded-xl bg-[#111111] border border-white/10 space-y-1">
                   <div className="font-bold text-white flex items-center space-x-1.5">
-                    <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-mono">
+                    <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-mono tabular-nums">
                       1
                     </span>
                     <span>Mesmo Wi-Fi</span>
                   </div>
-                  <p className="text-neutral-400 text-[11px] leading-relaxed">
+                  <p className="text-neutral-300 text-[11px] leading-relaxed">
                     Conecte o celular na mesma rede Wi-Fi do computador onde o CineLocal está rodando.
                   </p>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-neutral-900/90 border border-neutral-800 space-y-0.5">
+                <div className="p-3 rounded-xl bg-[#111111] border border-white/10 space-y-1">
                   <div className="font-bold text-white flex items-center space-x-1.5">
-                    <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-mono">
+                    <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-mono tabular-nums">
                       2
                     </span>
                     <span>Navegador do Celular</span>
                   </div>
-                  <p className="text-neutral-400 text-[11px] leading-relaxed">
+                  <p className="text-neutral-300 text-[11px] leading-relaxed">
                     Abra o Chrome, Safari ou Firefox e acesse <strong className="text-emerald-400 font-mono">{activeUrl}</strong>.
                   </p>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-neutral-900/90 border border-neutral-800 space-y-0.5">
+                <div className="p-3 rounded-xl bg-[#111111] border border-white/10 space-y-1">
                   <div className="font-bold text-white flex items-center space-x-1.5">
-                    <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px] font-mono">
+                    <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px] font-mono tabular-nums">
                       3
                     </span>
                     <span>Aviso de Certificado (HTTPS)</span>
                   </div>
-                  <p className="text-neutral-400 text-[11px] leading-relaxed">
+                  <p className="text-neutral-300 text-[11px] leading-relaxed">
                     Se aparecer <em>"Conexão não é privada"</em>, clique em <strong className="text-amber-300">Avançado</strong> e selecione <strong className="text-amber-300">Ir para o site assim mesmo</strong>.
                   </p>
                 </div>
@@ -232,21 +233,21 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
                 <button
                   type="button"
                   onClick={() => setShowHelpDetails(!showHelpDetails)}
-                  className="text-neutral-400 hover:text-white flex items-center gap-1 cursor-pointer font-medium transition-colors"
+                  className="text-neutral-300 hover:text-white flex items-center gap-1.5 py-1 cursor-pointer font-medium transition-colors"
                 >
                   <Info className="w-3.5 h-3.5 text-sky-400" />
                   <span>Dúvidas sobre o aviso de certificado ou firewall?</span>
-                  {showHelpDetails ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                  {showHelpDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
               </div>
 
               {showHelpDetails && (
-                <div className="p-2.5 rounded-lg bg-amber-950/20 border border-amber-900/40 text-amber-200/90 text-xs space-y-1.5 animate-in fade-in duration-150">
+                <div className="p-3 rounded-xl bg-amber-950/20 border border-amber-800/40 text-amber-200/90 text-xs space-y-1.5 animate-in fade-in duration-150">
                   <div className="font-bold text-amber-300 flex items-center gap-1.5 text-[11px]">
                     <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     <span>Sobre o Certificado HTTPS Local e Firewall:</span>
                   </div>
-                  <ul className="list-disc list-inside space-y-1 text-[11px] text-neutral-300">
+                  <ul className="list-disc list-inside space-y-1 text-[11px] text-neutral-200">
                     <li>
                       O CineLocal usa um certificado HTTPS local para segurança da rede doméstica sem depender de servidores na nuvem.
                     </li>
@@ -266,33 +267,33 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
           ) : (
             /* Remote Access Guide (Outside Home / 4G / 5G) */
             <div className="space-y-3 text-xs animate-in fade-in duration-150">
-              <div className="p-3 rounded-lg bg-sky-950/30 border border-sky-800/50 text-sky-200 space-y-1">
+              <div className="p-3 rounded-xl bg-sky-950/30 border border-sky-800/50 text-sky-200 space-y-1">
                 <div className="font-bold text-sky-300 flex items-center space-x-1.5 text-sm">
                   <Globe className="w-4 h-4 text-sky-400" />
                   <span>Como assistir de qualquer lugar do mundo (4G / 5G / Wi-Fi Externo)</span>
                 </div>
-                <p className="text-[11px] text-neutral-300 leading-relaxed">
+                <p className="text-[11px] text-neutral-200 leading-relaxed">
                   Como o CineLocal roda no seu computador de casa, para assistir fora de casa você precisa conectar seu celular ao seu PC usando uma das 3 opções gratuitas abaixo:
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {/* Option 1: Tailscale */}
-                <div className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 space-y-2 flex flex-col justify-between">
+                <div className="p-3 rounded-xl bg-[#111111] border border-white/10 space-y-2 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                       <span className="font-bold text-white flex items-center space-x-1 text-xs">
                         <Shield className="w-4 h-4 text-emerald-400" />
                         <span>1. Tailscale (Recomendado)</span>
                       </span>
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60 text-[10px] font-bold">
                         Mais Fácil & Seguro
                       </span>
                     </div>
-                    <p className="text-[11px] text-neutral-400 leading-relaxed space-y-1">
+                    <p className="text-[11px] text-neutral-300 leading-relaxed space-y-1">
                       Cria uma rede privada virtual e criptografada entre seu PC e celular sem mexer no roteador.
                     </p>
-                    <ol className="list-decimal list-inside text-[11px] text-neutral-300 space-y-1 mt-2">
+                    <ol className="list-decimal list-inside text-[11px] text-neutral-200 space-y-1 mt-2">
                       <li>Instale o app <strong>Tailscale</strong> no PC e no Celular.</li>
                       <li>Faça login com a mesma conta em ambos.</li>
                       <li>Copie o IP do seu PC no Tailscale (ex: <code className="text-emerald-400 font-mono">100.x.y.z</code>).</li>
@@ -303,7 +304,7 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
                     href="https://tailscale.com"
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 text-center py-1.5 px-3 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-sky-400 hover:text-sky-300 font-medium text-[11px] flex items-center justify-center space-x-1 border border-neutral-700 transition"
+                    className="mt-2 min-h-[36px] text-center py-1.5 px-3 rounded-lg bg-[#202020] hover:bg-neutral-700 text-sky-300 hover:text-sky-200 font-medium text-[11px] flex items-center justify-center space-x-1 border border-white/10 transition"
                   >
                     <span>Baixar Tailscale Grátis</span>
                     <ExternalLink className="w-3 h-3" />
@@ -311,21 +312,21 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
                 </div>
 
                 {/* Option 2: Cloudflare Tunnel */}
-                <div className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 space-y-2 flex flex-col justify-between">
+                <div className="p-3 rounded-xl bg-[#111111] border border-white/10 space-y-2 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                       <span className="font-bold text-white flex items-center space-x-1 text-xs">
                         <Cloud className="w-4 h-4 text-amber-400" />
                         <span>2. Cloudflare Tunnel</span>
                       </span>
-                      <span className="px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800 text-[10px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-amber-950 text-amber-200 border border-amber-700/60 text-[10px] font-bold">
                         Sem App no Celular
                       </span>
                     </div>
-                    <p className="text-[11px] text-neutral-400 leading-relaxed">
+                    <p className="text-[11px] text-neutral-300 leading-relaxed">
                       Cria um link HTTPS público seguro para seu PC local rodando um único comando.
                     </p>
-                    <ol className="list-decimal list-inside text-[11px] text-neutral-300 space-y-1 mt-2">
+                    <ol className="list-decimal list-inside text-[11px] text-neutral-200 space-y-1 mt-2">
                       <li>Baixe o <strong className="text-amber-300">cloudflared.exe</strong> no PC.</li>
                       <li>No CMD, rode: <code className="text-amber-300 font-mono block my-0.5 bg-black/60 p-1 rounded text-[10px]">cloudflared tunnel --url https://localhost:3050</code></li>
                       <li>Copie o link gerado (ex: <code className="text-amber-300 font-mono">https://abc.trycloudflare.com</code>).</li>
@@ -336,7 +337,7 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
                     href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/"
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 text-center py-1.5 px-3 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-amber-400 hover:text-amber-300 font-medium text-[11px] flex items-center justify-center space-x-1 border border-neutral-700 transition"
+                    className="mt-2 min-h-[36px] text-center py-1.5 px-3 rounded-lg bg-[#202020] hover:bg-neutral-700 text-amber-300 hover:text-amber-200 font-medium text-[11px] flex items-center justify-center space-x-1 border border-white/10 transition"
                   >
                     <span>Ver Cloudflare Tunnel</span>
                     <ExternalLink className="w-3 h-3" />
@@ -344,21 +345,21 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
                 </div>
 
                 {/* Option 3: Port Forwarding / Router */}
-                <div className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 space-y-2 flex flex-col justify-between">
+                <div className="p-3 rounded-xl bg-[#111111] border border-white/10 space-y-2 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                       <span className="font-bold text-white flex items-center space-x-1 text-xs">
                         <Server className="w-4 h-4 text-purple-400" />
                         <span>3. Port Forwarding + DDNS</span>
                       </span>
-                      <span className="px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800 text-[10px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-purple-950 text-purple-200 border border-purple-700/60 text-[10px] font-bold">
                         Avançado
                       </span>
                     </div>
-                    <p className="text-[11px] text-neutral-400 leading-relaxed">
+                    <p className="text-[11px] text-neutral-300 leading-relaxed">
                       Redirecionamento tradicional de porta no roteador da sua casa.
                     </p>
-                    <ol className="list-decimal list-inside text-[11px] text-neutral-300 space-y-1 mt-2">
+                    <ol className="list-decimal list-inside text-[11px] text-neutral-200 space-y-1 mt-2">
                       <li>Acesse o painel do seu roteador (ex: <code className="text-purple-300 font-mono">192.168.1.1</code>).</li>
                       <li>Abra a porta <strong className="text-purple-300 font-mono">3050</strong> para o IP do seu PC.</li>
                       <li>Configure um DDNS gratuito (ex: <strong className="text-purple-300">DuckDNS.org</strong>).</li>
@@ -369,7 +370,7 @@ export const MobileAccessBanner: React.FC<MobileAccessBannerProps> = ({ onCloseB
                     href="https://www.duckdns.org"
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 text-center py-1.5 px-3 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-purple-400 hover:text-purple-300 font-medium text-[11px] flex items-center justify-center space-x-1 border border-neutral-700 transition"
+                    className="mt-2 min-h-[36px] text-center py-1.5 px-3 rounded-lg bg-[#202020] hover:bg-neutral-700 text-purple-300 hover:text-purple-200 font-medium text-[11px] flex items-center justify-center space-x-1 border border-white/10 transition"
                   >
                     <span>Acessar DuckDNS</span>
                     <ExternalLink className="w-3 h-3" />

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, HardDrive, CheckCircle, AlertTriangle, Terminal, FileJson, Download, Loader2, Zap, Cpu, Smartphone, Subtitles, Film, Key, RefreshCw, Sparkles, ExternalLink } from 'lucide-react';
 import { SystemStatus } from '../types';
 import { MobileAccessBanner } from './MobileAccessBanner';
+import { ModalMotionBackdrop, ModalMotionPanel, AnimatedCounter } from './MotionPrimitives';
 
 interface SystemModalProps {
   onClose: () => void;
@@ -125,71 +126,76 @@ export const SystemModal: React.FC<SystemModalProps> = ({
   };
 
   return (
-    <div
+    <ModalMotionBackdrop
       id="system-modal-backdrop"
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
       onClick={onClose}
     >
-      <div
+      <ModalMotionPanel
         id="system-modal"
-        className="relative w-full max-w-lg bg-[#181818] rounded-xl overflow-hidden shadow-2xl border border-white/10 p-6 text-neutral-200"
+        className="relative w-full max-w-lg cine-glass-modal rounded-2xl overflow-hidden border p-5 sm:p-6 text-neutral-200 my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-full bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition-colors"
+          aria-label="Fechar"
+          className="absolute top-4 right-4 min-w-[40px] min-h-[40px] rounded-full bg-white/[0.06] hover:bg-neutral-700 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Title */}
-        <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 rounded-lg bg-emerald-950/60 border border-emerald-800/60 flex items-center justify-center text-emerald-400">
+        <div className="flex items-center space-x-3 mb-5 pr-10">
+          <div className="w-10 h-10 rounded-xl bg-emerald-950/60 border border-emerald-700/50 flex items-center justify-center text-emerald-400 shrink-0">
             <HardDrive className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-white">Status do CineLocal</h2>
-            <p className="text-xs text-neutral-400">Ambiente 100% offline, local e portátil</p>
+            <h2 className="text-lg sm:text-xl font-bold text-white">Status do CineLocal</h2>
+            <p className="text-xs text-neutral-300">Ambiente 100% offline, local e portátil</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="py-8 text-center text-sm text-neutral-400">Consultando sistema...</div>
+          <div className="py-8 text-center text-sm text-neutral-300">Consultando sistema...</div>
         ) : (
           <div className="space-y-4 text-xs">
             {/* Storage info */}
-            <div className="p-3 rounded-lg bg-neutral-900 border border-neutral-800 space-y-2">
-              <div className="flex items-center justify-between text-neutral-200 font-semibold border-b border-neutral-800 pb-1.5">
+            <div className="p-3.5 rounded-xl bg-[#111111] border border-white/10 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-neutral-100 font-semibold border-b border-white/10 pb-2">
                 <span className="flex items-center space-x-1.5">
                   <FileJson className="w-4 h-4 text-amber-400" />
                   <span>Armazenamento de Dados</span>
                 </span>
                 <span className="text-emerald-400 text-[11px]">100% Offline (Sem Nuvem)</span>
               </div>
-              <div className="space-y-1 text-neutral-400">
+              <div className="space-y-1.5 text-neutral-300">
                 <div>
-                  <span className="text-neutral-500">Arquivo do Banco: </span>
-                  <span className="font-mono text-neutral-300 text-[11px]">data/library.json</span>
+                  <span className="text-neutral-400">Arquivo do Banco: </span>
+                  <span className="font-mono text-neutral-200 text-[11px]">data/library.json</span>
                 </div>
                 <div>
-                  <span className="text-neutral-500">Títulos cadastrados: </span>
-                  <span className="text-white font-semibold">{status?.totalItems || 0}</span>
+                  <span className="text-neutral-400">Títulos cadastrados: </span>
+                  <AnimatedCounter
+                    value={status?.totalItems || 0}
+                    className="text-white font-semibold tabular-nums"
+                  />
                 </div>
               </div>
             </div>
 
             {/* FFmpeg / FFprobe info */}
-            <div className="p-3 rounded-lg bg-neutral-900 border border-neutral-800 space-y-2">
-              <div className="flex items-center justify-between text-neutral-200 font-semibold border-b border-neutral-800 pb-1.5">
+            <div className="p-3.5 rounded-xl bg-[#111111] border border-white/10 space-y-2">
+              <div className="flex items-center justify-between text-neutral-100 font-semibold border-b border-white/10 pb-2">
                 <span className="flex items-center space-x-1.5">
                   <Terminal className="w-4 h-4 text-sky-400" />
                   <span>Motor de Mídia (FFmpeg & FFprobe)</span>
                 </span>
               </div>
 
-              <div className="space-y-1.5 text-neutral-400">
-                <div className="flex items-center justify-between">
+              <div className="space-y-1.5 text-neutral-300">
+                <div className="flex items-center justify-between gap-2">
                   <span>FFmpeg:</span>
                   {status?.ffmpegFound ? (
                     <span className="flex items-center space-x-1 text-emerald-400 font-mono text-[11px] truncate max-w-[280px]">
@@ -204,7 +210,7 @@ export const SystemModal: React.FC<SystemModalProps> = ({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span>FFprobe:</span>
                   {status?.ffprobeFound ? (
                     <span className="flex items-center space-x-1 text-emerald-400 font-mono text-[11px] truncate max-w-[280px]">
@@ -220,15 +226,15 @@ export const SystemModal: React.FC<SystemModalProps> = ({
                 </div>
 
                 {!status?.ffmpegFound && (
-                  <div className="mt-2 pt-2 border-t border-neutral-800 space-y-2">
-                    <p className="text-[11px] text-neutral-400">
+                  <div className="mt-2 pt-2 border-t border-white/10 space-y-2">
+                    <p className="text-[11px] text-neutral-300">
                       O FFmpeg é necessário para reproduzir arquivos <strong>.MKV</strong> e áudios com múltiplos canais.
                     </p>
                     <button
                       type="button"
                       onClick={handleInstallFfmpeg}
                       disabled={installingFfmpeg}
-                      className="w-full flex items-center justify-center space-x-2 py-2 px-3 bg-sky-600 hover:bg-sky-500 disabled:bg-neutral-700 text-white rounded-md font-medium text-xs transition-colors shadow"
+                      className="w-full min-h-[42px] flex items-center justify-center space-x-2 py-2 px-3 bg-sky-600 hover:bg-sky-500 disabled:bg-neutral-700 text-white rounded-lg font-medium text-xs transition-colors shadow cursor-pointer"
                     >
                       {installingFfmpeg ? (
                         <>
@@ -253,16 +259,16 @@ export const SystemModal: React.FC<SystemModalProps> = ({
             </div>
 
             {/* Hardware Acceleration (GPU) */}
-            <div className="p-3 rounded-lg bg-neutral-900 border border-neutral-800 space-y-2.5">
-              <div className="flex items-center justify-between text-neutral-200 font-semibold border-b border-neutral-800 pb-1.5">
+            <div className="p-3.5 rounded-xl bg-[#111111] border border-white/10 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-neutral-100 font-semibold border-b border-white/10 pb-2">
                 <span className="flex items-center space-x-1.5">
                   <Zap className="w-4 h-4 text-amber-400" />
                   <span>Aceleração por Hardware (GPU / Transcoder)</span>
                 </span>
-                <span className={`text-[11px] font-mono px-2 py-0.5 rounded-full ${
+                <span className={`text-[11px] font-mono px-2.5 py-0.5 rounded-md ${
                   status?.hardwareAcceleration?.encoder
-                    ? 'bg-emerald-950/60 border border-emerald-700/60 text-emerald-400 font-bold'
-                    : 'bg-neutral-800 text-neutral-400'
+                    ? 'bg-emerald-950/60 border border-emerald-700/60 text-emerald-300 font-bold'
+                    : 'bg-white/[0.06] border border-white/10 text-neutral-300'
                 }`}>
                   {status?.hardwareAcceleration?.encoder
                     ? `GPU Ativa (${status.hardwareAcceleration.encoder})`
@@ -272,41 +278,41 @@ export const SystemModal: React.FC<SystemModalProps> = ({
                 </span>
               </div>
 
-              <div className="space-y-2 text-neutral-400 text-xs">
-                <div className="flex items-center justify-between">
+              <div className="space-y-2 text-neutral-300 text-xs">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-neutral-400">Encoder em uso:</span>
                   <span className="font-mono text-white text-[11px]">
                     {status?.hardwareAcceleration?.encoder || 'libx264 (Software CPU)'}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-neutral-400">Encoders GPU detectados:</span>
                   <div className="flex flex-wrap gap-1 justify-end">
                     {status?.hardwareAcceleration?.availableEncoders && status.hardwareAcceleration.availableEncoders.length > 0 ? (
                       status.hardwareAcceleration.availableEncoders.map((enc) => (
-                        <span key={enc} className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-neutral-800 text-emerald-400 border border-emerald-900/50">
+                        <span key={enc} className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-[#202020] text-emerald-300 border border-emerald-800/50">
                           {enc}
                         </span>
                       ))
                     ) : (
-                      <span className="text-neutral-500 text-[11px]">Nenhum codec GPU proprietário (usando CPU)</span>
+                      <span className="text-neutral-400 text-[11px]">Nenhum codec GPU proprietário (usando CPU)</span>
                     )}
                   </div>
                 </div>
 
                 {/* Mode Selector */}
                 <div className="pt-1">
-                  <span className="text-[11px] text-neutral-400 block mb-1.5">Modo de Transcodificação:</span>
+                  <span className="text-[11px] text-neutral-300 block mb-1.5">Modo de Transcodificação:</span>
                   <div className="grid grid-cols-3 gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleSetHwMode('auto')}
                       disabled={updatingHw}
-                      className={`py-1.5 px-2 rounded text-[11px] font-medium transition cursor-pointer flex items-center justify-center gap-1 ${
+                      className={`min-h-[38px] py-1.5 px-2 rounded-lg text-[11px] font-medium transition cursor-pointer flex items-center justify-center gap-1 border ${
                         status?.hardwareAcceleration?.mode === 'auto'
-                          ? 'bg-amber-600/30 text-amber-300 border border-amber-500/50 font-semibold'
-                          : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'
+                          ? 'bg-amber-600/25 text-amber-200 border-amber-500/60 font-semibold'
+                          : 'bg-[#202020] border-white/10 text-neutral-200 hover:bg-neutral-700'
                       }`}
                     >
                       <Zap className="w-3 h-3 text-amber-400" />
@@ -316,10 +322,10 @@ export const SystemModal: React.FC<SystemModalProps> = ({
                       type="button"
                       onClick={() => handleSetHwMode('software')}
                       disabled={updatingHw}
-                      className={`py-1.5 px-2 rounded text-[11px] font-medium transition cursor-pointer flex items-center justify-center gap-1 ${
+                      className={`min-h-[38px] py-1.5 px-2 rounded-lg text-[11px] font-medium transition cursor-pointer flex items-center justify-center gap-1 border ${
                         status?.hardwareAcceleration?.mode === 'software'
-                          ? 'bg-sky-600/30 text-sky-300 border border-sky-500/50 font-semibold'
-                          : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'
+                          ? 'bg-sky-600/25 text-sky-200 border-sky-500/60 font-semibold'
+                          : 'bg-[#202020] border-white/10 text-neutral-200 hover:bg-neutral-700'
                       }`}
                     >
                       <Cpu className="w-3 h-3 text-sky-400" />
@@ -329,10 +335,10 @@ export const SystemModal: React.FC<SystemModalProps> = ({
                       type="button"
                       onClick={() => handleSetHwMode('off')}
                       disabled={updatingHw}
-                      className={`py-1.5 px-2 rounded text-[11px] font-medium transition cursor-pointer ${
+                      className={`min-h-[38px] py-1.5 px-2 rounded-lg text-[11px] font-medium transition cursor-pointer border ${
                         status?.hardwareAcceleration?.mode === 'off'
-                          ? 'bg-red-600/30 text-red-300 border border-red-500/50 font-semibold'
-                          : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'
+                          ? 'bg-red-600/25 text-red-200 border-red-500/60 font-semibold'
+                          : 'bg-[#202020] border-white/10 text-neutral-200 hover:bg-neutral-700'
                       }`}
                     >
                       Desativado
@@ -348,22 +354,22 @@ export const SystemModal: React.FC<SystemModalProps> = ({
             </div>
 
             {/* TMDb Integration (Metadata & Covers) */}
-            <div className="p-3 rounded-lg bg-neutral-900 border border-neutral-800 space-y-2.5">
-              <div className="flex items-center justify-between text-neutral-200 font-semibold border-b border-neutral-800 pb-1.5">
+            <div className="p-3.5 rounded-xl bg-[#111111] border border-white/10 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-neutral-100 font-semibold border-b border-white/10 pb-2">
                 <span className="flex items-center space-x-1.5">
                   <Film className="w-4 h-4 text-pink-400" />
                   <span>Capas e Metadados (TMDb)</span>
                 </span>
-                <span className={`text-[11px] font-mono px-2 py-0.5 rounded-full ${
+                <span className={`text-[11px] font-mono px-2.5 py-0.5 rounded-md ${
                   status?.tmdbConfigured
-                    ? 'bg-emerald-950/60 border border-emerald-700/60 text-emerald-400 font-bold'
-                    : 'bg-amber-950/60 border border-amber-700/60 text-amber-300 font-bold'
+                    ? 'bg-emerald-950/60 border border-emerald-700/60 text-emerald-300 font-bold'
+                    : 'bg-amber-950/60 border border-amber-700/60 text-amber-200 font-bold'
                 }`}>
                   {status?.tmdbConfigured ? 'Conectado' : 'Não Configurado'}
                 </span>
               </div>
 
-              <p className="text-[11px] text-neutral-400 leading-relaxed">
+              <p className="text-[11px] text-neutral-300 leading-relaxed">
                 {status?.tmdbConfigured
                   ? 'A API do TMDb está ativa. Novas pastas adicionadas terão capas oficiais (posters), banners, sinopses e elenco baixados automaticamente.'
                   : 'O mecanismo automático de download de capas oficiais em alta definição, banners e sinopses necessita de uma chave gratuita do The Movie Database (TMDb). Sem essa chave, as capas automáticas da web ficam inativas.'}
@@ -373,19 +379,19 @@ export const SystemModal: React.FC<SystemModalProps> = ({
               <form onSubmit={handleSaveTmdbKey} className="space-y-2 pt-1">
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Key className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500" />
+                    <Key className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
                     <input
                       type="text"
                       value={tmdbKeyInput}
                       onChange={(e) => setTmdbKeyInput(e.target.value)}
                       placeholder={status?.tmdbConfigured ? 'Substituir chave do TMDb (API Key)...' : 'Cole sua chave de API (v3) do TMDb...'}
-                      className="w-full bg-black/60 border border-neutral-700 focus:border-pink-500 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-neutral-500 font-mono outline-none"
+                      className="w-full min-h-[40px] bg-[#181818] border border-white/15 focus:border-pink-500 rounded-lg pl-9 pr-3 py-2 text-base sm:text-xs text-white placeholder-neutral-500 font-mono outline-none"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={isSavingTmdb || !tmdbKeyInput.trim()}
-                    className="px-3 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-semibold transition-all shadow shrink-0 flex items-center space-x-1"
+                    className="min-h-[40px] px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-semibold transition-all shadow shrink-0 flex items-center space-x-1 cursor-pointer"
                   >
                     {isSavingTmdb ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <span>Salvar</span>}
                   </button>
@@ -396,13 +402,13 @@ export const SystemModal: React.FC<SystemModalProps> = ({
               </form>
 
               {/* Refresh all metadata button & Open Dedicated Modal */}
-              <div className="pt-1 border-t border-neutral-800/80 flex flex-wrap items-center justify-between gap-2">
+              <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
                 {status?.tmdbConfigured && (
                   <button
                     type="button"
                     onClick={handleRefreshAllMetadata}
                     disabled={isRefreshingMetadata}
-                    className="px-3 py-1.5 rounded bg-neutral-800 hover:bg-neutral-700 border border-white/5 text-neutral-200 text-xs font-medium flex items-center space-x-1.5 transition-colors disabled:opacity-50"
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#202020] hover:bg-neutral-700 border border-white/10 text-neutral-100 text-xs font-medium flex items-center space-x-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                     title="Baixar capas e sinopses do TMDb para todos os filmes e séries já escaneados"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 text-pink-400 ${isRefreshingMetadata ? 'animate-spin' : ''}`} />
@@ -417,7 +423,7 @@ export const SystemModal: React.FC<SystemModalProps> = ({
                       onClose();
                       onOpenTmdbModal();
                     }}
-                    className="px-3 py-1.5 rounded bg-pink-950/40 hover:bg-pink-900/50 border border-pink-700/50 text-pink-300 text-xs font-medium flex items-center space-x-1.5 transition-colors ml-auto"
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-pink-950/40 hover:bg-pink-900/50 border border-pink-700/50 text-pink-200 text-xs font-medium flex items-center space-x-1.5 transition-colors ml-auto cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Abrir Tela Completa do TMDb</span>
@@ -431,20 +437,20 @@ export const SystemModal: React.FC<SystemModalProps> = ({
 
               {/* How to get TMDB Key Guide */}
               {!status?.tmdbConfigured && (
-                <div className="p-2.5 rounded bg-amber-950/20 border border-amber-900/30 text-[11px] text-amber-200/90 space-y-1">
-                  <div className="font-semibold text-amber-300 flex items-center justify-between">
+                <div className="p-3 rounded-lg bg-amber-950/20 border border-amber-800/40 text-[11px] text-amber-200/90 space-y-1">
+                  <div className="font-semibold text-amber-300 flex items-center justify-between gap-2">
                     <span>Como obter sua chave gratuita (2 minutos):</span>
                     <a
                       href="https://www.themoviedb.org/signup"
                       target="_blank"
                       rel="noreferrer"
-                      className="text-pink-400 hover:underline flex items-center gap-0.5"
+                      className="text-pink-300 hover:underline flex items-center gap-0.5 shrink-0"
                     >
                       <span>themoviedb.org</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
-                  <ol className="list-decimal list-inside space-y-0.5 text-neutral-300">
+                  <ol className="list-decimal list-inside space-y-0.5 text-neutral-200">
                     <li>Crie uma conta gratuita em <strong className="text-white">themoviedb.org</strong>.</li>
                     <li>Vá em <strong>Configurações da Conta &gt; API</strong>.</li>
                     <li>Clique em <strong>Criar / Solicitar chave de API</strong> (tipo: Desenvolvedor).</li>
@@ -455,28 +461,28 @@ export const SystemModal: React.FC<SystemModalProps> = ({
             </div>
 
             {/* OpenSubtitles Integration */}
-            <div className="p-3 rounded-lg bg-neutral-900 border border-neutral-800 space-y-2">
-              <div className="flex items-center justify-between text-neutral-200 font-semibold border-b border-neutral-800 pb-1.5">
+            <div className="p-3.5 rounded-xl bg-[#111111] border border-white/10 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-neutral-100 font-semibold border-b border-white/10 pb-2">
                 <span className="flex items-center space-x-1.5">
                   <Subtitles className="w-4 h-4 text-amber-400" />
                   <span>Legendas Online (OpenSubtitles)</span>
                 </span>
-                <span className={`text-[11px] font-mono px-2 py-0.5 rounded-full ${
+                <span className={`text-[11px] font-mono px-2.5 py-0.5 rounded-md ${
                   status?.openSubtitlesAccountConfigured
-                    ? 'bg-emerald-950/60 border border-emerald-700/60 text-emerald-400 font-bold'
-                    : 'bg-neutral-800 text-neutral-400'
+                    ? 'bg-emerald-950/60 border border-emerald-700/60 text-emerald-300 font-bold'
+                    : 'bg-white/[0.06] border border-white/10 text-neutral-300'
                 }`}>
                   {status?.openSubtitlesAccountConfigured ? 'Conta Ativa' : 'API Básica'}
                 </span>
               </div>
-              <div className="space-y-1 text-neutral-400 text-xs">
-                <div className="flex items-center justify-between">
+              <div className="space-y-1.5 text-neutral-300 text-xs">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-neutral-400">Usuário conectado:</span>
                   <span className="font-mono text-white text-[11px]">
                     {status?.openSubtitlesUsername || 'oevidente'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-neutral-400">Busca e Download:</span>
                   <span className="text-emerald-400 text-[11px] flex items-center gap-1">
                     <CheckCircle className="w-3.5 h-3.5" />
@@ -487,7 +493,7 @@ export const SystemModal: React.FC<SystemModalProps> = ({
             </div>
 
             {/* Portable Pendrive guide */}
-            <div className="p-3 rounded-lg bg-neutral-900/50 border border-neutral-800 text-neutral-400 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-[#111111]/70 border border-white/10 text-neutral-300 space-y-1.5">
               <div className="font-semibold text-white">Como rodar no Windows:</div>
               <p className="text-[11px] leading-relaxed">
                 1. Dê um duplo clique no arquivo <strong className="text-white">start.bat</strong> na pasta do CineLocal.
@@ -503,14 +509,14 @@ export const SystemModal: React.FC<SystemModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-2 rounded-lg bg-[#E50914] hover:bg-red-700 text-white font-bold transition-colors shadow-lg active:scale-95"
+                className="cine-btn-primary min-h-[42px] px-5 py-2 rounded-lg bg-[#E50914] hover:bg-[#b80710] text-white font-bold transition-colors shadow-lg active:scale-95 cursor-pointer"
               >
                 Fechar
               </button>
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </ModalMotionPanel>
+    </ModalMotionBackdrop>
   );
 };

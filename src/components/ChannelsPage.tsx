@@ -22,7 +22,9 @@ import {
   Film,
   Zap,
 } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
 import { IptvChannel, IptvPreset, IptvPlaylistSummary, ChannelStatusInfo } from '../types';
+import { ModalMotionBackdrop, ModalMotionPanel, AnimatedCounter } from './MotionPrimitives';
 
 interface ChannelsPageProps {
   onPlayChannel: (channel: IptvChannel, allChannels: IptvChannel[]) => void;
@@ -61,6 +63,7 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [showCustomModal, setShowCustomModal] = useState<boolean>(false);
   const [customUrlInput, setCustomUrlInput] = useState<string>('');
+  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
 
   const ITEMS_PER_PAGE = 48;
 
@@ -241,64 +244,70 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-[#141414] text-white pt-24 sm:pt-28 pb-28 sm:pb-20 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div className="min-h-screen bg-[#141414] text-white pt-24 sm:pt-28 pb-24 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Hero Header */}
-      <div className="relative rounded-2xl bg-gradient-to-r from-red-950/50 via-zinc-900 to-black border border-red-900/30 p-6 sm:p-8 mb-8 overflow-hidden shadow-2xl">
+      <div className="relative rounded-2xl bg-gradient-to-r from-[#240a0c] via-[#181818] to-[#141414] border border-white/10 p-5 sm:p-8 mb-7 overflow-hidden shadow-2xl">
         <div className="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
-          <Tv className="w-80 h-80 text-red-500" />
+          <Tv className="w-72 h-72 sm:w-80 sm:h-80 text-red-500" />
         </div>
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div>
-            <div className="flex items-center space-x-2.5 mb-2">
-              <span className="flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-red-600/30 border border-red-500/40 text-red-400 text-xs font-bold uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <div className="flex flex-wrap items-center gap-2.5 mb-2.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-red-600/25 border border-red-500/40 text-red-300 text-xs font-bold uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-red-500 cine-live-pulse" />
                 <span>IPTV Ao Vivo</span>
               </span>
-              <span className="text-neutral-400 text-xs font-mono">
-                {playlistData ? `${playlistData.totalChannels.toLocaleString()} canais carregados` : 'Carregando...'}
+              <span className="text-neutral-300 text-xs font-mono tabular-nums">
+                {playlistData ? (
+                  <>
+                    <AnimatedCounter value={playlistData.totalChannels} /> canais carregados
+                  </>
+                ) : (
+                  'Carregando...'
+                )}
               </span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white mb-2">
               TV Ao Vivo & Canais de Streaming
             </h1>
-            <p className="text-neutral-300 text-sm max-w-2xl">
+            <p className="text-neutral-300 text-sm max-w-2xl leading-relaxed">
               Assista canais abertos e temáticos de todo o mundo via IPTV. Compatível com HLS, reprodução direta ou proxy anti-CORS.
             </p>
           </div>
 
           {/* Playlist selector / preset dropdown */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <select
-                value={playlistUrl.startsWith('http') ? playlistUrl : 'custom'}
-                onChange={(e) => {
-                  if (e.target.value === 'custom') {
-                    setShowCustomModal(true);
-                  } else {
-                    handleSelectPreset(e.target.value);
-                  }
-                }}
-                className="bg-neutral-900/90 border border-neutral-700 hover:border-neutral-500 text-white text-xs sm:text-sm rounded-lg px-3 py-2.5 pr-8 focus:outline-none focus:ring-2 focus:ring-[#E50914] cursor-pointer"
-              >
-                <optgroup label="Listas Prontas (iptv-org)">
-                  {presets.map((p) => (
-                    <option key={p.url} value={p.url}>
-                      {p.name}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label="Personalizado">
-                  <option value="custom">➕ Inserir outro Link M3U...</option>
-                </optgroup>
-              </select>
-            </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <select
+              value={playlistUrl.startsWith('http') ? playlistUrl : 'custom'}
+              onChange={(e) => {
+                if (e.target.value === 'custom') {
+                  setShowCustomModal(true);
+                } else {
+                  handleSelectPreset(e.target.value);
+                }
+              }}
+              aria-label="Selecionar lista IPTV"
+              className="min-h-[44px] bg-[#111111] border border-white/15 hover:border-white/30 text-white text-sm sm:text-xs rounded-lg px-3.5 py-2 focus:outline-none focus:border-[#E50914] cursor-pointer"
+            >
+              <optgroup label="Listas Prontas (iptv-org)">
+                {presets.map((p) => (
+                  <option key={p.url} value={p.url}>
+                    {p.name}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Personalizado">
+                <option value="custom">➕ Inserir outro Link M3U...</option>
+              </optgroup>
+            </select>
 
             <button
               onClick={() => loadPlaylist(playlistUrl, true)}
               disabled={isLoading}
-              className="p-2.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white rounded-lg transition-colors border border-neutral-700 cursor-pointer"
+              className="min-w-[44px] min-h-[44px] px-3 bg-[#181818] hover:bg-[#222222] text-neutral-200 hover:text-white rounded-lg transition-colors border border-white/15 cursor-pointer flex items-center justify-center disabled:opacity-50"
               title="Atualizar lista de canais"
+              aria-label="Atualizar lista de canais"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-red-500' : ''}`} />
             </button>
@@ -308,12 +317,12 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
 
       {/* Top Shelf: Favorited Channels (if any) */}
       {favoriteChannelsList.length > 0 && (
-        <div className="mb-10">
-          <div className="flex items-center space-x-2 mb-4">
-            <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
-            <h2 className="text-lg font-bold text-white tracking-wide">Meus Canais Favoritos</h2>
-            <span className="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-mono font-bold">
-              {favoriteChannelsList.length}
+        <div className="mb-9">
+          <div className="flex items-center gap-2 mb-4">
+            <Star className="w-5 h-5 text-amber-400 fill-amber-400 shrink-0" />
+            <h2 className="text-lg font-bold text-white tracking-tight">Meus Canais Favoritos</h2>
+            <span className="text-xs text-amber-300 font-mono font-bold tabular-nums">
+              ({favoriteChannelsList.length})
             </span>
           </div>
 
@@ -321,44 +330,58 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
             {favoriteChannelsList.map((ch) => (
               <div
                 key={`fav-${ch.id}`}
+                role="button"
+                tabIndex={0}
                 onClick={() => onPlayChannel(ch, favoriteChannelsList)}
-                className="group relative bg-zinc-900/80 hover:bg-zinc-800/90 border border-amber-500/30 hover:border-amber-400/80 rounded-xl p-3 flex flex-col items-center justify-between text-center transition-all duration-300 hover:scale-[1.03] hover:shadow-xl hover:shadow-amber-950/20 cursor-pointer"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onPlayChannel(ch, favoriteChannelsList);
+                  }
+                }}
+                className="group cine-card-interactive relative bg-[#181818] hover:bg-[#222222] border border-amber-500/35 hover:border-amber-400/80 rounded-xl p-3.5 flex flex-col items-center justify-between text-center transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414]"
               >
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     onToggleFavorite(ch);
                   }}
-                  className="absolute top-2 right-2 p-1 text-amber-400 hover:text-neutral-400 transition-colors"
+                  className="absolute top-1.5 right-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-amber-400 hover:text-neutral-300 hover:bg-white/10 transition-colors z-10 cursor-pointer"
                   title="Remover dos favoritos"
+                  aria-label={`Remover ${ch.name} dos favoritos`}
                 >
                   <Star className="w-4 h-4 fill-amber-400" />
                 </button>
 
-                <div className="w-16 h-16 sm:w-20 sm:h-20 my-2 flex items-center justify-center bg-black/50 rounded-xl p-2 border border-white/5">
-                  {ch.logo ? (
+                <div className="w-16 sm:w-20 aspect-square my-2 flex items-center justify-center bg-[#111111] rounded-xl p-2.5 border border-white/10 overflow-hidden">
+                  {ch.logo && !failedLogos[ch.id] ? (
                     <img
                       src={ch.logo}
                       alt={ch.name}
                       className="w-full h-full object-contain filter drop-shadow"
-                      onError={(e) => ((e.target as HTMLElement).style.display = 'none')}
+                      onError={() => setFailedLogos((prev) => ({ ...prev, [ch.id]: true }))}
                     />
                   ) : (
-                    <Tv className="w-8 h-8 text-neutral-500" />
+                    <Tv className="w-8 h-8 text-neutral-400" />
                   )}
                 </div>
 
                 <div className="w-full">
                   <h3 className="text-xs sm:text-sm font-bold text-white truncate mb-1">{ch.name}</h3>
-                  <div className="flex items-center justify-center space-x-1 text-[10px] text-neutral-400">
-                    <span className="truncate max-w-[90px]">{ch.group}</span>
-                    {ch.resolution && <span className="text-emerald-400 font-mono font-bold">{ch.resolution}</span>}
+                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-300">
+                    <span className="truncate max-w-[96px]">{ch.group}</span>
+                    {ch.resolution && (
+                      <>
+                        <span className="text-neutral-500" aria-hidden="true">·</span>
+                        <span className="text-emerald-300 font-mono font-bold tabular-nums">{ch.resolution}</span>
+                      </>
+                    )}
                   </div>
                 </div>
 
-                {/* Hover Play Icon */}
-                <div className="absolute inset-0 bg-black/60 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-xs">
-                  <div className="w-11 h-11 rounded-full bg-[#E50914] text-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
+                {/* Hover Play Icon (Desktop pointer only) */}
+                <div className="hidden [@media(hover:hover)_and_(pointer:fine)]:flex absolute inset-0 bg-black/60 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center pointer-events-none">
+                  <div className="w-11 h-11 rounded-full bg-[#E50914] text-white flex items-center justify-center shadow-lg">
                     <Play className="w-5 h-5 fill-current ml-0.5" />
                   </div>
                 </div>
@@ -369,7 +392,7 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
       )}
 
       {/* Category Chips Bar */}
-      <div className="flex items-center space-x-2 overflow-x-auto pb-3 mb-6 scrollbar-thin scrollbar-thumb-neutral-700">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5">
         {popularCategoryChips.map((chip) => {
           const Icon = chip.icon;
           const isSelected = selectedCategory === chip.id;
@@ -380,13 +403,14 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
                 setSelectedCategory(chip.id);
                 setCurrentPage(1);
               }}
-              className={`flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              aria-pressed={isSelected}
+              className={`min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
                 isSelected
-                  ? 'bg-[#E50914] text-white shadow-md shadow-red-950/40'
-                  : 'bg-zinc-900 hover:bg-zinc-800 text-neutral-300 hover:text-white border border-neutral-800'
+                  ? 'cine-btn-primary bg-[#E50914] border-[#E50914] text-white shadow-md shadow-red-950/35'
+                  : 'bg-[#181818] hover:bg-[#222222] text-neutral-300 hover:text-white border-white/10 hover:border-white/25'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className="w-3.5 h-3.5 shrink-0" />
               <span>{chip.label}</span>
             </button>
           );
@@ -394,10 +418,10 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
       </div>
 
       {/* Search, Country & View Filter Toolbar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-zinc-900/60 border border-neutral-800 rounded-xl p-4 mb-6">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-[#181818] border border-white/10 rounded-xl p-4 mb-6">
         {/* Search Bar */}
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder="Buscar canal por nome, categoria ou país..."
@@ -406,7 +430,7 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
               setSearchQuery(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full bg-black/60 border border-neutral-700 rounded-lg pl-9 pr-8 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#E50914]"
+            className="w-full min-h-[42px] bg-[#111111] border border-white/15 rounded-lg pl-10 pr-9 py-2 text-base sm:text-sm text-white placeholder-neutral-400 focus:outline-none focus:border-[#E50914]"
           />
           {searchQuery && (
             <button
@@ -414,7 +438,8 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
                 setSearchQuery('');
                 setCurrentPage(1);
               }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white text-xs"
+              aria-label="Limpar busca de canal"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-neutral-300 hover:text-white text-xs cursor-pointer"
             >
               ✕
             </button>
@@ -431,7 +456,8 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
                 setSelectedCategory(e.target.value);
                 setCurrentPage(1);
               }}
-              className="bg-black/60 border border-neutral-700 text-neutral-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-[#E50914]"
+              aria-label="Filtrar por categoria"
+              className="min-h-[42px] bg-[#111111] border border-white/15 text-neutral-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#E50914] cursor-pointer"
             >
               <option value="all">Todas as Categorias ({playlistData.categories.length})</option>
               <option value="favorites">⭐ Favoritos</option>
@@ -451,7 +477,8 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
                 setSelectedCountry(e.target.value);
                 setCurrentPage(1);
               }}
-              className="bg-black/60 border border-neutral-700 text-neutral-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-[#E50914]"
+              aria-label="Filtrar por país"
+              className="min-h-[42px] bg-[#111111] border border-white/15 text-neutral-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#E50914] cursor-pointer"
             >
               <option value="all">Todos os Países</option>
               <option value="BR">Brasil 🇧🇷 (BR)</option>
@@ -479,7 +506,8 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
               setSelectedQuality(e.target.value);
               setCurrentPage(1);
             }}
-            className="bg-black/60 border border-neutral-700 text-neutral-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-[#E50914]"
+            aria-label="Filtrar por qualidade"
+            className="min-h-[42px] bg-[#111111] border border-white/15 text-neutral-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#E50914] cursor-pointer"
           >
             <option value="all">Qualquer Qualidade</option>
             <option value="1080P">1080p / Full HD</option>
@@ -494,7 +522,8 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
               setStatusFilter(e.target.value as any);
               setCurrentPage(1);
             }}
-            className="bg-black/60 border border-neutral-700 text-neutral-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-[#E50914]"
+            aria-label="Filtrar por disponibilidade"
+            className="min-h-[42px] bg-[#111111] border border-white/15 text-neutral-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#E50914] cursor-pointer"
           >
             <option value="all">Status: Todos</option>
             <option value="online">🟢 Apenas Disponíveis (Online)</option>
@@ -505,30 +534,32 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
           <button
             onClick={handleCheckCurrentPageStatus}
             disabled={isCheckingBatch || paginatedChannels.length === 0}
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-neutral-700 text-neutral-200 hover:text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="min-h-[42px] flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#222222] hover:bg-neutral-700 border border-white/15 text-neutral-100 hover:text-white font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
             title="Testar sinal dos canais visíveis nesta página"
           >
             {isCheckingBatch ? (
-              <RefreshCw className="w-3.5 h-3.5 text-red-400 animate-spin" />
+              <RefreshCw className="w-4 h-4 text-red-400 animate-spin" />
             ) : (
-              <Zap className="w-3.5 h-3.5 text-amber-400" />
+              <Zap className="w-4 h-4 text-amber-400" />
             )}
             <span>{isCheckingBatch ? 'Testando sinais...' : 'Testar Sinais'}</span>
           </button>
 
           {/* View Mode */}
-          <div className="flex items-center bg-black/60 border border-neutral-700 rounded-lg p-0.5 ml-auto">
+          <div className="flex items-center min-h-[42px] bg-[#111111] border border-white/15 rounded-lg p-1 ml-auto">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-[#E50914] text-white' : 'text-neutral-400 hover:text-white'}`}
+              className={`min-w-[36px] min-h-[34px] flex items-center justify-center rounded-md cursor-pointer transition-colors ${viewMode === 'grid' ? 'bg-[#E50914] text-white' : 'text-neutral-300 hover:text-white'}`}
               title="Grade"
+              aria-label="Visualização em grade"
             >
               <Grid className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`p-1.5 rounded ${viewMode === 'list' ? 'bg-[#E50914] text-white' : 'text-neutral-400 hover:text-white'}`}
+              className={`min-w-[36px] min-h-[34px] flex items-center justify-center rounded-md cursor-pointer transition-colors ${viewMode === 'list' ? 'bg-[#E50914] text-white' : 'text-neutral-300 hover:text-white'}`}
               title="Lista"
+              aria-label="Visualização em lista"
             >
               <ListIcon className="w-4 h-4" />
             </button>
@@ -536,24 +567,40 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
         </div>
       </div>
 
-      {/* Loading State */}
+      {/* Loading State: Discrete Channel Card Skeleton Shimmer */}
       {isLoading && (
-        <div className="flex flex-col items-center justify-center py-24 text-center">
-          <div className="w-12 h-12 border-4 border-[#E50914] border-t-transparent rounded-full animate-spin mb-4"></div>
-          <p className="text-white font-semibold text-lg">Carregando canais IPTV...</p>
-          <p className="text-neutral-400 text-xs mt-1">Baixando e indexando a lista de transmissão</p>
+        <div className="space-y-5 py-4">
+          <div className="flex items-center gap-2.5 text-sm text-neutral-300">
+            <RefreshCw className="w-4 h-4 text-[#E50914] animate-spin shrink-0" />
+            <span className="font-semibold text-white">Carregando canais IPTV...</span>
+            <span className="text-neutral-400 text-xs hidden sm:inline">Baixando e indexando a lista de transmissão</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+            {Array.from({ length: 12 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="cine-skeleton rounded-xl border border-white/10 p-3.5 flex flex-col items-center justify-between gap-3 h-[168px] sm:h-[184px]"
+              >
+                <div className="w-16 sm:w-20 aspect-square rounded-xl bg-white/[0.06] mt-2" />
+                <div className="w-full space-y-1.5 flex flex-col items-center">
+                  <div className="h-3.5 w-3/4 rounded bg-white/[0.07]" />
+                  <div className="h-2.5 w-1/2 rounded bg-white/[0.05]" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
       {/* Error Message */}
       {errorMsg && !isLoading && (
-        <div className="bg-red-950/40 border border-red-800 rounded-xl p-6 text-center my-8 max-w-lg mx-auto">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
+        <div className="bg-red-950/35 border border-red-700/60 rounded-xl p-6 text-center my-8 max-w-lg mx-auto">
+          <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-3" />
           <h3 className="text-lg font-bold text-white mb-1">Erro ao Carregar Canais</h3>
-          <p className="text-neutral-300 text-sm mb-4">{errorMsg}</p>
+          <p className="text-neutral-200 text-sm mb-4">{errorMsg}</p>
           <button
             onClick={() => loadPlaylist(playlistUrl, true)}
-            className="px-4 py-2 bg-[#E50914] hover:bg-[#b80710] text-white rounded-lg text-xs font-bold transition-all shadow-md cursor-pointer"
+            className="cine-btn-primary min-h-[42px] px-5 py-2 bg-[#E50914] hover:bg-[#c90812] text-white rounded-lg text-xs font-bold transition-colors shadow-md cursor-pointer"
           >
             Tentar Novamente
           </button>
@@ -564,10 +611,12 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
       {!isLoading && !errorMsg && (
         <>
           {filteredChannels.length === 0 ? (
-            <div className="bg-zinc-900/40 border border-neutral-800 rounded-xl p-12 text-center my-8">
-              <Tv className="w-12 h-12 text-neutral-600 mx-auto mb-3" />
+            <div className="bg-[#181818] border border-white/10 rounded-2xl p-8 sm:p-10 text-center my-10 max-w-lg mx-auto flex flex-col items-center">
+              <div className="w-14 h-14 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-neutral-400 mb-4">
+                <Tv className="w-7 h-7" />
+              </div>
               <h3 className="text-lg font-bold text-white mb-1">Nenhum canal encontrado</h3>
-              <p className="text-neutral-400 text-xs mb-4">Tente alterar os filtros ou o termo de busca.</p>
+              <p className="text-neutral-300 text-xs sm:text-sm mb-5">Tente alterar os filtros ou o termo de busca.</p>
               <button
                 onClick={() => {
                   setSearchQuery('');
@@ -575,7 +624,7 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
                   setSelectedCountry('all');
                   setSelectedQuality('all');
                 }}
-                className="px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-white rounded-lg text-xs font-semibold"
+                className="cine-btn-primary min-h-[42px] px-5 py-2 bg-[#E50914] hover:bg-[#c90812] text-white rounded-lg text-xs font-semibold cursor-pointer shadow-md"
               >
                 Limpar Filtros
               </button>
@@ -591,31 +640,39 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
                 return (
                   <div
                     key={ch.id}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => onPlayChannel(ch, filteredChannels)}
-                    className={`group relative bg-zinc-900/90 hover:bg-zinc-800 border rounded-xl p-3 flex flex-col items-center justify-between text-center transition-all duration-300 hover:scale-[1.03] hover:shadow-xl cursor-pointer ${
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onPlayChannel(ch, filteredChannels);
+                      }
+                    }}
+                    className={`group cine-card-interactive relative bg-[#181818] hover:bg-[#222222] border rounded-xl p-3.5 flex flex-col items-center justify-between text-center transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141414] ${
                       isOffline
-                        ? 'opacity-65 hover:opacity-100 border-red-900/40 bg-zinc-950/70 hover:shadow-red-950/30'
+                        ? 'opacity-70 hover:opacity-100 border-red-800/50 bg-[#141111]'
                         : isOnline
-                        ? 'border-emerald-800/40 hover:border-emerald-600/70 hover:shadow-emerald-950/20'
-                        : 'border-neutral-800 hover:border-red-600/60 hover:shadow-red-950/20'
+                        ? 'border-emerald-700/50 hover:border-emerald-500/80'
+                        : 'border-white/10 hover:border-white/30'
                     }`}
                   >
                     {/* Status Badge (Online / Offline) */}
                     {isOffline && (
                       <span
-                        className="absolute top-2 left-2 flex items-center space-x-1 px-1.5 py-0.5 rounded bg-red-950/90 border border-red-700/80 text-red-300 text-[9px] font-extrabold z-10 shadow tracking-tight"
+                        className="absolute top-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-950/90 border border-red-700/80 text-red-200 text-[10px] font-bold z-10"
                         title="Sinal offline ou indisponível no momento"
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
                         <span>Indisponível</span>
                       </span>
                     )}
                     {isOnline && (
                       <span
-                        className="absolute top-2 left-2 flex items-center space-x-1 px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-700/80 text-emerald-300 text-[9px] font-extrabold z-10 shadow tracking-tight"
+                        className="absolute top-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-700/80 text-emerald-200 text-[10px] font-bold z-10"
                         title="Sinal testado e ativo"
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                         <span>Online</span>
                       </span>
                     )}
@@ -626,41 +683,50 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
                         e.stopPropagation();
                         onToggleFavorite(ch);
                       }}
-                      className="absolute top-2 right-2 p-1 text-neutral-500 hover:text-amber-400 transition-colors z-10"
+                      className="absolute top-1.5 right-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-neutral-400 hover:text-amber-400 hover:bg-white/10 transition-colors z-10 cursor-pointer"
                       title={isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                      aria-label={isFav ? `Remover ${ch.name} dos favoritos` : `Adicionar ${ch.name} aos favoritos`}
                     >
                       <Star className={`w-4 h-4 ${isFav ? 'text-amber-400 fill-amber-400' : ''}`} />
                     </button>
 
                     {/* Logo */}
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 my-2 flex items-center justify-center bg-black/60 rounded-xl p-2 border border-white/5">
-                      {ch.logo ? (
+                    <div className="w-16 sm:w-20 aspect-square my-2.5 flex items-center justify-center bg-[#111111] rounded-xl p-2.5 border border-white/10 overflow-hidden">
+                      {ch.logo && !failedLogos[ch.id] ? (
                         <img
                           src={ch.logo}
                           alt={ch.name}
                           className="w-full h-full object-contain filter drop-shadow"
-                          onError={(e) => ((e.target as HTMLElement).style.display = 'none')}
+                          onError={() => setFailedLogos((prev) => ({ ...prev, [ch.id]: true }))}
                         />
                       ) : (
-                        <Tv className="w-8 h-8 text-neutral-500" />
+                        <Tv className="w-8 h-8 text-neutral-400" />
                       )}
                     </div>
 
                     {/* Info */}
                     <div className="w-full">
                       <h3 className="text-xs sm:text-sm font-bold text-white truncate mb-1">{ch.name}</h3>
-                      <div className="flex items-center justify-center space-x-1 text-[10px] text-neutral-400">
-                        <span className="truncate max-w-[80px] bg-white/5 px-1.5 py-0.5 rounded">{ch.group}</span>
-                        {ch.country && <span>{ch.country}</span>}
+                      <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-300">
+                        <span className="truncate max-w-[90px]">{ch.group}</span>
+                        {ch.country && (
+                          <>
+                            <span className="text-neutral-500" aria-hidden="true">·</span>
+                            <span>{ch.country}</span>
+                          </>
+                        )}
                         {ch.resolution && (
-                          <span className="text-red-400 font-mono font-bold">{ch.resolution}</span>
+                          <>
+                            <span className="text-neutral-500" aria-hidden="true">·</span>
+                            <span className="text-red-300 font-mono font-bold tabular-nums">{ch.resolution}</span>
+                          </>
                         )}
                       </div>
                     </div>
 
-                    {/* Hover Play Button */}
-                    <div className="absolute inset-0 bg-black/60 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-xs">
-                      <div className={`w-11 h-11 rounded-full text-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform ${isOffline ? 'bg-zinc-700' : 'bg-[#E50914]'}`}>
+                    {/* Hover Play Button (Desktop pointer only) */}
+                    <div className="hidden [@media(hover:hover)_and_(pointer:fine)]:flex absolute inset-0 bg-black/60 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center pointer-events-none">
+                      <div className={`w-11 h-11 rounded-full text-white flex items-center justify-center shadow-lg ${isOffline ? 'bg-neutral-700' : 'bg-[#E50914]'}`}>
                         <Play className="w-5 h-5 fill-current ml-0.5" />
                       </div>
                     </div>
@@ -669,7 +735,7 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
               })}
             </div>
           ) : (
-            <div className="bg-zinc-900/80 border border-neutral-800 rounded-xl divide-y divide-neutral-800/80 overflow-hidden">
+            <div className="bg-[#181818] border border-white/10 rounded-xl divide-y divide-white/10 overflow-hidden">
               {paginatedChannels.map((ch) => {
                 const isFav = favorites.includes(ch.id);
                 const statusInfo = statusMap[ch.url];
@@ -679,64 +745,73 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
                 return (
                   <div
                     key={ch.id}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => onPlayChannel(ch, filteredChannels)}
-                    className={`flex items-center justify-between p-3 sm:p-4 hover:bg-white/5 cursor-pointer transition-colors ${
-                      isOffline ? 'opacity-65 hover:opacity-100 bg-red-950/10' : ''
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onPlayChannel(ch, filteredChannels);
+                      }
+                    }}
+                    className={`flex items-center justify-between p-3.5 sm:p-4 hover:bg-white/[0.05] cursor-pointer transition-colors focus-visible:outline-none focus-visible:bg-white/[0.08] ${
+                      isOffline ? 'opacity-70 hover:opacity-100 bg-red-950/10' : ''
                     }`}
                   >
-                    <div className="flex items-center space-x-3 overflow-hidden">
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-black/60 border border-white/5 p-1 flex items-center justify-center shrink-0">
-                        {ch.logo ? (
+                    <div className="flex items-center gap-3 overflow-hidden min-w-0">
+                      <div className="w-11 sm:w-12 aspect-square rounded-lg bg-[#111111] border border-white/10 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+                        {ch.logo && !failedLogos[ch.id] ? (
                           <img
                             src={ch.logo}
                             alt={ch.name}
                             className="w-full h-full object-contain"
-                            onError={(e) => ((e.target as HTMLElement).style.display = 'none')}
+                            onError={() => setFailedLogos((prev) => ({ ...prev, [ch.id]: true }))}
                           />
                         ) : (
-                          <Tv className="w-6 h-6 text-neutral-500" />
+                          <Tv className="w-6 h-6 text-neutral-400" />
                         )}
                       </div>
-                      <div className="truncate">
-                        <div className="text-sm font-bold text-white truncate flex items-center space-x-2">
-                          <span>{ch.name}</span>
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-white flex items-center flex-wrap gap-2">
+                          <span className="truncate">{ch.name}</span>
                           {isOffline && (
-                            <span className="px-1.5 py-0.5 rounded bg-red-950/90 border border-red-700/80 text-red-300 text-[10px] font-bold flex items-center space-x-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                            <span className="px-1.5 py-0.5 rounded bg-red-950/90 border border-red-700/80 text-red-200 text-[10px] font-bold inline-flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
                               <span>Indisponível</span>
                             </span>
                           )}
                           {isOnline && (
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-700/80 text-emerald-300 text-[10px] font-bold flex items-center space-x-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-700/80 text-emerald-200 text-[10px] font-bold inline-flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                               <span>Online</span>
                             </span>
                           )}
                           {ch.resolution && (
-                            <span className="px-1.5 py-0.2 rounded bg-neutral-800 text-neutral-300 text-[10px] font-mono">
+                            <span className="text-neutral-300 text-[11px] font-mono tabular-nums">
                               {ch.resolution}
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-neutral-400 mt-0.5 flex items-center space-x-2">
+                        <div className="text-xs text-neutral-300 mt-0.5 flex items-center gap-2">
                           <span>{ch.group}</span>
-                          {ch.country && <span>• 🏳️ {ch.country}</span>}
+                          {ch.country && <span>· 🏳️ {ch.country}</span>}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-3 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           onToggleFavorite(ch);
                         }}
-                        className="p-2 text-neutral-500 hover:text-amber-400 transition-colors"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-neutral-400 hover:text-amber-400 hover:bg-white/10 transition-colors cursor-pointer"
+                        aria-label={isFav ? `Remover ${ch.name} dos favoritos` : `Adicionar ${ch.name} aos favoritos`}
                       >
                         <Star className={`w-4 h-4 ${isFav ? 'text-amber-400 fill-amber-400' : ''}`} />
                       </button>
 
-                      <div className={`w-8 h-8 rounded-full text-white flex items-center justify-center shadow-md ${isOffline ? 'bg-zinc-700' : 'bg-[#E50914]'}`}>
+                      <div className={`w-9 h-9 rounded-full text-white flex items-center justify-center shadow-md ${isOffline ? 'bg-neutral-700' : 'bg-[#E50914]'}`}>
                         <Play className="w-4 h-4 fill-current ml-0.5" />
                       </div>
                     </div>
@@ -748,24 +823,25 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 pt-6 border-t border-neutral-800 text-xs text-neutral-400">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 pt-6 border-t border-white/10 text-xs text-neutral-300 tabular-nums">
               <div>
                 Mostrando {((currentPage - 1) * ITEMS_PER_PAGE + 1).toLocaleString()} -{' '}
                 {Math.min(currentPage * ITEMS_PER_PAGE, filteredChannels.length).toLocaleString()} de{' '}
                 {filteredChannels.length.toLocaleString()} canais
               </div>
 
-              <div className="flex items-center space-x-1.5">
+              <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="p-2 rounded bg-zinc-900 border border-neutral-800 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-800"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-[#181818] border border-white/15 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#222222] cursor-pointer"
                   title="Página Anterior"
+                  aria-label="Página Anterior"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
 
-                <div className="flex items-center space-x-1">
+                <div className="flex items-center gap-1">
                   {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                     let pageNum = currentPage;
                     if (totalPages <= 5) {
@@ -782,10 +858,10 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
                       <button
                         key={pageNum}
                         onClick={() => setCurrentPage(pageNum)}
-                        className={`w-8 h-8 rounded font-semibold transition-colors ${
+                        className={`min-w-[40px] min-h-[40px] px-2 rounded-lg font-semibold transition-colors cursor-pointer ${
                           currentPage === pageNum
                             ? 'bg-[#E50914] text-white'
-                            : 'bg-zinc-900 text-neutral-300 hover:bg-neutral-800 border border-neutral-800'
+                            : 'bg-[#181818] text-neutral-200 hover:bg-[#222222] border border-white/10'
                         }`}
                       >
                         {pageNum}
@@ -797,8 +873,9 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
                 <button
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
-                  className="p-2 rounded bg-zinc-900 border border-neutral-800 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-800"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-[#181818] border border-white/15 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#222222] cursor-pointer"
                   title="Próxima Página"
+                  aria-label="Próxima Página"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -809,57 +886,65 @@ export const ChannelsPage: React.FC<ChannelsPageProps> = ({
       )}
 
       {/* Custom M3U Modal */}
-      {showCustomModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181818] border border-neutral-800 rounded-2xl p-6 max-w-md w-full shadow-2xl">
-            <h2 className="text-xl font-bold text-white mb-2 flex items-center space-x-2">
+      <AnimatePresence>
+        {showCustomModal && (
+          <ModalMotionBackdrop
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setShowCustomModal(false)}
+          >
+            <ModalMotionPanel
+              className="cine-glass-modal border rounded-2xl p-6 max-w-md w-full"
+              onClick={(e) => e.stopPropagation()}
+            >
+            <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
               <LinkIcon className="w-5 h-5 text-[#E50914]" />
               <span>Adicionar Playlist M3U</span>
             </h2>
-            <p className="text-neutral-400 text-xs mb-4">
+            <p className="text-neutral-300 text-xs sm:text-sm mb-4">
               Insira o link de uma lista IPTV (.m3u / .m3u8) ou envie um arquivo .m3u salvo no seu computador.
             </p>
 
             <form onSubmit={handleCustomSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-300 mb-1">URL da Lista M3U</label>
+                <label className="block text-xs font-semibold text-neutral-200 mb-1.5">URL da Lista M3U</label>
                 <input
                   type="url"
                   placeholder="https://exemplo.com/lista.m3u"
                   value={customUrlInput}
                   onChange={(e) => setCustomUrlInput(e.target.value)}
-                  className="w-full bg-black/60 border border-neutral-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-[#E50914]"
+                  className="w-full min-h-[42px] bg-[#111111] border border-white/15 rounded-lg px-3 py-2 text-base sm:text-sm text-white placeholder-neutral-400 focus:outline-none focus:border-[#E50914]"
                 />
               </div>
 
-              <div className="relative border-t border-neutral-800 pt-4">
-                <label className="block text-xs font-semibold text-neutral-300 mb-2">Ou carregue um arquivo .m3u:</label>
-                <label className="flex items-center justify-center space-x-2 bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 rounded-lg p-3 text-xs font-semibold text-neutral-200 cursor-pointer transition-colors">
+              <div className="relative border-t border-white/10 pt-4">
+                <label className="block text-xs font-semibold text-neutral-200 mb-2">Ou carregue um arquivo .m3u:</label>
+                <label className="min-h-[44px] flex items-center justify-center gap-2 bg-[#222222] hover:bg-neutral-700 border border-white/15 rounded-lg p-3 text-xs font-semibold text-neutral-100 cursor-pointer transition-colors">
                   <Upload className="w-4 h-4" />
                   <span>Selecionar Arquivo .m3u do PC</span>
                   <input type="file" accept=".m3u,.m3u8" onChange={handleFileUpload} className="hidden" />
                 </label>
               </div>
 
-              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-neutral-800">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
                 <button
                   type="button"
                   onClick={() => setShowCustomModal(false)}
-                  className="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 rounded-lg text-xs font-semibold"
+                  className="min-h-[42px] px-4 py-2 bg-[#222222] hover:bg-neutral-700 border border-white/10 text-neutral-200 rounded-lg text-xs font-semibold cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#E50914] hover:bg-[#b80710] text-white rounded-lg text-xs font-semibold shadow-md"
+                  className="cine-btn-primary min-h-[42px] px-5 py-2 bg-[#E50914] hover:bg-[#c90812] text-white rounded-lg text-xs font-semibold shadow-md cursor-pointer"
                 >
                   Carregar Lista
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+            </ModalMotionPanel>
+          </ModalMotionBackdrop>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
